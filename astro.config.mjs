@@ -1,8 +1,11 @@
 import { readdirSync, readFileSync } from "node:fs";
+import { satteri } from "@astrojs/markdown-satteri";
 import mdx from "@astrojs/mdx";
 import sitemap from "@astrojs/sitemap";
 import tailwindcss from "@tailwindcss/vite";
 import { defineConfig } from "astro/config";
+import { createTweetStore } from "./src/lib/tweet-cache.ts";
+import { tweetEmbedPlugin } from "./src/lib/tweet-embed.ts";
 import { MIN_POSTS_FOR_INDEXED_TAG } from "./src/site.config.ts";
 
 const SITE_URL = "https://nabetama.com";
@@ -61,7 +64,17 @@ export default defineConfig({
   // CSS は約 10KB と小さいため HTML に埋め込み、描画を止めるリクエストを 1 本減らす
   build: { inlineStylesheets: "always" },
   // コメントの文字色が背景とのコントラスト比 4.5:1 を満たすテーマ (github-dark は約 3:1)
-  markdown: { shikiConfig: { theme: "github-dark-default" } },
+  // ポスト URL だけの段落をカードに変換する mdast プラグインを Sätteri に渡す
+  markdown: {
+    shikiConfig: { theme: "github-dark-default" },
+    processor: satteri({
+      mdastPlugins: [
+        tweetEmbedPlugin({
+          store: createTweetStore({ cachePath: "./src/content/tweets.json" }),
+        }),
+      ],
+    }),
+  },
   integrations: [
     mdx(),
     sitemap({
