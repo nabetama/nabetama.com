@@ -34,6 +34,10 @@ This creates `src/content/posts/yyyy-MM-dd.mdx` (date in Asia/Tokyo). It refuses
 
 Static pages live in `src/content/pages/*.mdx` and are served at `/<file name>/`. Set `lang: en` for non-Japanese pages.
 
+### Embedding X (Twitter) posts
+
+Paste an X post URL on its own line in a post to render it as a lightweight card (upgraded lazily to the official embed when scrolled into view). Running `pnpm dev` or `pnpm build` fetches the post text via oEmbed and updates `src/content/tweets.json` — commit that file together with the article.
+
 ## Structure
 
 | path | role |
@@ -42,8 +46,10 @@ Static pages live in `src/content/pages/*.mdx` and are served at `/<file name>/`
 | `src/lib/posts.ts` | loading posts and deriving data (summary, reading time, OGP image, tags, related / adjacent posts) |
 | `src/lib/structured-data.ts` | JSON-LD (WebSite, Person, BlogPosting, BreadcrumbList, CollectionPage) |
 | `src/lib/date.ts`, `src/lib/text.ts` | date formatting (Asia/Tokyo), MDX → plain text |
+| `src/lib/tweet-embed.ts`, `src/lib/tweet-cache.ts` | Sätteri mdast plugin for X post URLs and oEmbed JSON cache store |
+| `src/content/tweets.json` | cached X post text data committed alongside articles |
 | `src/components/SEO.astro` | meta / OGP / Twitter card / JSON-LD in `<head>` |
-| `src/components/mdx/` | components passed to MDX (`<Image>`, lazy `img`, scrollable `table`) |
+| `src/components/mdx/` | components passed to MDX (`<Image>`, `<TweetCard>`, lazy `img`, scrollable `table`) |
 | `src/layouts/` | `BaseLayout` (all pages), `PostLayout`, `PageLayout`, `ListLayout` |
 
 ## E2E (動作確認)
