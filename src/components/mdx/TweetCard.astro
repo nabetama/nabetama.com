@@ -28,7 +28,11 @@ const date = tweetDate(id);
     data-tweet-fallback
     class="rounded-xl border border-gray-200 dark:border-darktheme-border bg-white dark:bg-darktheme-card p-5 text-sm leading-relaxed text-gray-800 dark:text-darktheme-font"
   >
-    <blockquote cite={url} lang={lang} class="m-0">
+    <blockquote
+      cite={url}
+      lang={lang}
+      class="m-0 text-gray-800 dark:text-darktheme-font"
+    >
       <p class="m-0 whitespace-pre-line break-words">{text}</p>
     </blockquote>
     <figcaption class="mt-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs text-gray-500 dark:text-darktheme-muted">
