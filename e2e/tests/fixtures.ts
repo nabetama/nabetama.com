@@ -132,6 +132,18 @@ export async function latestPostPath(page: Page): Promise<string> {
   return links[0].href;
 }
 
+/**
+ * X (Twitter) の埋め込みが出す外部通信を止める。
+ * 埋め込みは読み込み後も通信を続けるため、networkidle を待つテストが時間切れになる。
+ * 外部サイトのリソースは検証の対象外なので、networkidle を待つテストでは最初に呼ぶ。
+ */
+export async function blockXEmbeds(page: Page) {
+  await page.route(
+    /^https:\/\/([^/]+\.)?(twitter\.com|twimg\.com|x\.com)\//,
+    (route) => route.abort(),
+  );
+}
+
 /** 日付文字列の配列が新しい順 (降順) に並んでいるか。 */
 export function isSortedDesc(dates: string[]): boolean {
   const t = dates.map((d) => new Date(d).getTime());

@@ -1,5 +1,6 @@
 import type { APIRequestContext, Page } from "@playwright/test";
 import {
+  blockXEmbeds,
   expect,
   latestPostPath,
   listPostLinks,
@@ -103,6 +104,7 @@ test.describe("記事ページ", () => {
       "src/components/Prose.astro",
     ),
     async ({ page, baseURL }) => {
+      await blockXEmbeds(page);
       const path = await latestPostPath(page);
       await step(page, `${path} を開いて最下部までスクロールする`, async () => {
         await page.goto(path);
