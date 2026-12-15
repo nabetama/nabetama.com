@@ -1,0 +1,173 @@
+---
+import { formatDate, isoDate } from "@/lib/date";
+import { tweetDate } from "@/lib/tweet-embed";
+
+/**
+ * X (Twitter) ポストの埋め込みカード。
+ * 初回描画は軽量な HTML だけで描き、画面に近づいたときに一度だけ widgets.js を読み込んで公式埋め込みへ差し替える。
+ */
+interface Props {
+  id: string;
+  url: string;
+  text: string;
+  authorName: string;
+  authorHandle: string;
+  lang?: string;
+}
+
+const { id, url, text, authorName, authorHandle, lang } = Astro.props;
+const date = tweetDate(id);
+---
+
+<figure
+  class="not-prose relative mx-auto my-6 max-w-[550px]"
+  data-tweet-card
+  data-tweet-id={id}
+>
+  <div
+    data-tweet-fallback
+    class="rounded-xl border border-gray-200 dark:border-darktheme-border bg-white dark:bg-darktheme-card p-5 text-sm leading-relaxed text-gray-800 dark:text-darktheme-font"
+  >
+    <blockquote cite={url} lang={lang} class="m-0">
+      <p class="m-0 whitespace-pre-line break-words">{text}</p>
+    </blockquote>
+    <figcaption class="mt-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs text-gray-500 dark:text-darktheme-muted">
+      <span>
+        <span class="font-medium text-gray-900 dark:text-white">{authorName}</span>
+        {" "}(@{authorHandle})
+      </span>
+      <a
+        href={url}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="text-indigo-600 dark:text-indigo-300 hover:underline underline-offset-2"
+      >
+        {
+          date ? (
+            <>
+              <time datetime={isoDate(date)}>{formatDate(date)}</time> ・ X で見る
+            </>
+          ) : (
+            "X で見る"
+          )
+        }
+      </a>
+    </figcaption>
+  </div>
+  <div
+    data-tweet-embed
+    class="invisible pointer-events-none absolute inset-x-0 top-0 w-full"
+  ></div>
+</figure>
+
+<script>
+  interface TwttrWidgets {
+    createTweet(
+      id: string,
+      target: HTMLElement,
+      options?: { dnt?: boolean; align?: string; theme?: "light" | "dark" },
+    ): Promise<HTMLElement | undefined>;
+  }
+
+  interface TwttrGlobal {
+    ready?: (cb: (twttr: TwttrGlobal) => void) => void;
+    widgets?: TwttrWidgets;
+  }
+
+  let widgetsPromise: Promise<TwttrWidgets | null> | undefined;
+
+  function loadTwitterWidgets(): Promise<TwttrWidgets | null> {
+    if (widgetsPromise) return widgetsPromise;
+    widgetsPromise = new Promise((resolve) => {
+      const win = window as Window & { twttr?: TwttrGlobal };
+      const waitReady = (twttr?: TwttrGlobal) => {
+        if (twttr?.widgets) {
+          resolve(twttr.widgets);
+        } else if (typeof twttr?.ready === "function") {
+          twttr.ready((readyTwttr) => resolve(readyTwttr.widgets ?? null));
+        } else {
+          resolve(null);
+        }
+      };
+
+      if (win.twttr?.widgets || typeof win.twttr?.ready === "function") {
+        waitReady(win.twttr);
+        return;
+      }
+
+      const script = document.createElement("script");
+      script.src = "https://platform.twitter.com/widgets.js";
+      script.async = true;
+      script.addEventListener("load", () => waitReady(win.twttr), {
+        once: true,
+      });
+      script.addEventListener("error", () => resolve(null), { once: true });
+      document.head.appendChild(script);
+    });
+    return widgetsPromise;
+  }
+
+  async function upgradeCard(figure: HTMLElement) {
+    const id = figure.dataset.tweetId;
+    const fallback = figure.querySelector<HTMLElement>("[data-tweet-fallback]");
+    const embed = figure.querySelector<HTMLElement>("[data-tweet-embed]");
+    if (!id || !fallback || !embed) return;
+
+    try {
+      const widgets = await loadTwitterWidgets();
+      if (!widgets) {
+        embed.replaceChildren();
+        return;
+      }
+      const theme = document.documentElement.classList.contains("dark")
+        ? "dark"
+        : "light";
+      const rendered = await widgets.createTweet(id, embed, {
+        dnt: true,
+        align: "center",
+        theme,
+      });
+      if (!rendered) {
+        embed.replaceChildren();
+        return;
+      }
+      rendered.style.marginTop = "0";
+      rendered.style.marginBottom = "0";
+      const fallbackHeight = fallback.getBoundingClientRect().height;
+      if (fallbackHeight > 0) {
+        figure.style.minHeight = `${fallbackHeight}px`;
+      }
+      fallback.hidden = true;
+      fallback.classList.add("hidden");
+      embed.classList.remove(
+        "invisible",
+        "pointer-events-none",
+        "absolute",
+        "inset-x-0",
+        "top-0",
+      );
+      figure.dataset.tweetState = "embedded";
+    } catch {
+      embed.replaceChildren();
+    }
+  }
+
+  const cards = document.querySelectorAll<HTMLElement>("[data-tweet-card]");
+  if (cards.length > 0) {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          const figure = entry.target as HTMLElement;
+          observer.unobserve(figure);
+          void upgradeCard(figure);
+        }
+      },
+      { rootMargin: "800px 0px" },
+    );
+
+    for (const card of cards) {
+      observer.observe(card);
+    }
+  }
+</script>
