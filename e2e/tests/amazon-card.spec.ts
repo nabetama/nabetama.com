@@ -14,7 +14,7 @@ const AMAZON_SOURCES = [
 ] as const;
 
 const AMAZON_URL_RE =
-  /^https?:\/\/(?:(?:www\.)?amazon\.co\.jp|amzn\.(?:to|asia))\//i;
+  /^https?:\/\/(?:(?:www\.)?amazon\.co\.jp|amzn\.(?:to|asia)|link\.amazon|amzlinks\.in)\//i;
 
 /** Amazon 商品カードを含む記事を新しい順に探す。 */
 async function findPostWithAmazonCard(page: Page, request: APIRequestContext) {
