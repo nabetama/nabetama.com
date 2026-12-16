@@ -141,6 +141,59 @@ test.describe("X ポストの埋め込みカード", () => {
   );
 
   test(
+    "ダークテーマで差し替えた公式埋め込みの iframe は color-scheme: light になる",
+    sources(...TWEET_SOURCES),
+    async ({ page, request }) => {
+      const path = await findPostWithTweetCard(page, request);
+      test.skip(!path, "ポストのカードを含む記事がない");
+
+      await page.addInitScript(() => {
+        localStorage.setItem("theme", "dark");
+      });
+      await page.route("https://platform.twitter.com/**", async (route) => {
+        await route.fulfill({
+          status: 200,
+          contentType: "application/javascript; charset=utf-8",
+          body: `
+window.twttr = {
+  ready(cb) {
+    cb(window.twttr);
+  },
+  widgets: {
+    createTweet(id, el) {
+      const div = document.createElement("div");
+      div.className = "twitter-tweet-rendered";
+      const iframe = document.createElement("iframe");
+      iframe.dataset.fakeTweetId = id;
+      div.appendChild(iframe);
+      el.appendChild(div);
+      return Promise.resolve(div);
+    },
+  },
+};
+`,
+        });
+      });
+
+      await step(page, `ダークテーマで ${path} を開く`, () =>
+        page.goto(path as string),
+      );
+      const card = page.locator("[data-tweet-card]").first();
+      await step(page, "カードまでスクロールして差し替えを待つ", async () => {
+        await card.scrollIntoViewIfNeeded();
+        await expect(card).toHaveAttribute("data-tweet-state", "embedded");
+      });
+
+      await expect(page.locator("html")).toHaveCSS("color-scheme", "dark");
+      await expect(card.locator("[data-tweet-embed] iframe")).toHaveCSS(
+        "color-scheme",
+        "light",
+      );
+      await snap(page, "ダークテーマで公式埋め込みへ差し替わった状態");
+    },
+  );
+
+  test(
     "X の JS を読み込めないときは、自前のカードのまま読める",
     sources(...TWEET_SOURCES),
     async ({ page, request, issues }) => {
