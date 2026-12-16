@@ -1,8 +1,9 @@
-import { blockXEmbeds, expect, sources, step, test } from "./fixtures";
+import { expect, sources, step, test } from "./fixtures";
 
+// 固定ページの代表として /about/ を開く。固定ページすべての lang・h1・パンくず・本文は
+// dist.spec.ts (D12) が、画像の参照先は D2・D5 がブラウザを使わずに確かめる。
 const PAGES = [
   { path: "/about/", source: "src/pages/[page].astro", lang: "ja" },
-  { path: "/roastnote/", source: "src/pages/[page].astro", lang: "en" },
 ];
 
 test.describe("固定ページ", () => {
@@ -33,7 +34,6 @@ test.describe("固定ページ", () => {
       `${path} の同一オリジンの画像がすべて読み込めている`,
       sources(source),
       async ({ page, baseURL }) => {
-        await blockXEmbeds(page);
         await step(
           page,
           `${path} を開いて最下部までスクロールする`,

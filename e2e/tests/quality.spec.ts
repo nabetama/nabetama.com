@@ -1,24 +1,12 @@
 import {
-  blockXEmbeds,
   expect,
-  latestPostPath,
   MOBILE,
+  REPRESENTATIVE_PATHS,
   snap,
   sources,
   step,
   test,
 } from "./fixtures";
-
-async function mainPaths(page: import("@playwright/test").Page) {
-  return [
-    "/",
-    "/posts/",
-    "/tags/",
-    "/about/",
-    "/roastnote/",
-    await latestPostPath(page),
-  ];
-}
 
 test.describe("品質チェック (PC)", () => {
   test(
@@ -29,8 +17,7 @@ test.describe("品質チェック (PC)", () => {
       "src/layouts/PostLayout.astro",
     ),
     async ({ page, issues }) => {
-      await blockXEmbeds(page);
-      for (const path of await mainPaths(page)) {
+      for (const path of REPRESENTATIVE_PATHS) {
         await step(page, `${path} を開く`, async () => {
           await page.goto(path);
           await page.waitForLoadState("networkidle");
@@ -45,8 +32,7 @@ test.describe("品質チェック (PC)", () => {
     "主要ページで同一オリジンのリソース (CSS / JS / 画像) の読み込み失敗がない",
     sources("src/layouts/BaseLayout.astro", "public/"),
     async ({ page, issues }) => {
-      await blockXEmbeds(page);
-      for (const path of await mainPaths(page)) {
+      for (const path of REPRESENTATIVE_PATHS) {
         await step(page, `${path} を開く`, async () => {
           await page.goto(path);
           await page.waitForLoadState("networkidle");
@@ -56,37 +42,7 @@ test.describe("品質チェック (PC)", () => {
     },
   );
 
-  test(
-    "サイト内リンクにリンク切れがない (sitemap の全ページを走査)",
-    sources("src/pages/", "src/content/"),
-    async ({ request }) => {
-      const sitemap = await (await request.get("/sitemap-0.xml")).text();
-      const pages = [
-        ...sitemap.matchAll(/<loc>https?:\/\/[^/]+([^<]*)<\/loc>/g),
-      ].map((m) => m[1]);
-      const targets = new Map<string, string>();
-      for (const p of pages) {
-        const html = await (await request.get(p)).text();
-        for (const m of html.matchAll(/href="(\/[^"#?]*)/g)) {
-          const href = m[1];
-          if (!targets.has(href)) targets.set(href, p);
-        }
-      }
-      const broken: string[] = [];
-      for (const [href, from] of targets) {
-        const res = await request.get(href);
-        if (res.status() >= 400) {
-          broken.push(
-            `${res.status()} ${decodeURI(href)} (リンク元: ${decodeURI(from)})`,
-          );
-        }
-      }
-      expect(
-        broken,
-        `走査したリンク先 ${targets.size} 件のうちリンク切れ`,
-      ).toEqual([]);
-    },
-  );
+  // サイト内リンクのリンク切れは dist.spec.ts (D5) が全ページを確かめる
 
   test(
     "OS がダークモードのとき dark クラスが付き、保存したライト設定が優先される",
@@ -122,7 +78,7 @@ test.describe("品質チェック (スマホ)", () => {
     sources("src/layouts/BaseLayout.astro", "src/styles/global.css"),
     async ({ page }) => {
       const overflow: string[] = [];
-      for (const path of await mainPaths(page)) {
+      for (const path of REPRESENTATIVE_PATHS) {
         await page.goto(path);
         const { scrollWidth, clientWidth } = await page.evaluate(() => ({
           scrollWidth: document.documentElement.scrollWidth,
@@ -291,11 +247,7 @@ test.describe("文字のコントラスト", () => {
       ),
       async ({ page }) => {
         await page.emulateMedia({ colorScheme: scheme });
-        const paths = [
-          ...(await mainPaths(page)),
-          "/tags/",
-          "/this-page-does-not-exist/",
-        ];
+        const paths = [...REPRESENTATIVE_PATHS, "/this-page-does-not-exist/"];
         const failures: string[] = [];
         for (const path of paths) {
           await step(page, `${path} を開く`, () => page.goto(path));
