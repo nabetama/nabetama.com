@@ -29,6 +29,7 @@ export interface MdxJsxAttribute {
 }
 
 export interface MdastContext {
+  readonly fileURL?: URL;
   parent(node: MdastNode): MdastNode | undefined;
   replaceNode(node: MdastNode, replacement: MdastNode): void;
 }

@@ -320,12 +320,23 @@ function areAttributesEqual(
   return true;
 }
 
+export interface AmazonEmbedPluginOptions {
+  store: AmazonStore;
+  onMissing?: (info: {
+    url: string;
+    fileURL: URL | undefined;
+  }) => void | Promise<void>;
+}
+
 /**
  * Amazon URL だけの段落を `<AmazonCard />` に置き換え、
  * 手書きの `<AmazonCard />` にもビルド時に API の値を反映する Sätteri の mdast プラグイン。
  * 取得に失敗した場合はビルドを落とさず元のノードを残す。
  */
-export function amazonEmbedPlugin({ store }: { store: AmazonStore }) {
+export function amazonEmbedPlugin({
+  store,
+  onMissing,
+}: AmazonEmbedPluginOptions) {
   return {
     name: "amazon-embed",
     async paragraph(node: MdastNode, ctx: MdastContext) {
@@ -335,6 +346,13 @@ export function amazonEmbedPlugin({ store }: { store: AmazonStore }) {
 
       const data = await store.get(url);
       if (!data) {
+        if (onMissing) {
+          try {
+            await onMissing({ url, fileURL: ctx.fileURL });
+          } catch {
+            // onMissing の失敗でビルドや dev を落とさない
+          }
+        }
         if (node.children?.[0]?.type === "text") {
           ctx.replaceNode(node, {
             type: "paragraph",

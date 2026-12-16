@@ -5,7 +5,7 @@
  */
 interface Props {
   url: string;
-  title: string;
+  title?: string;
   image?: string;
   imageWidth?: number | string;
   imageHeight?: number | string;
@@ -15,6 +15,16 @@ interface Props {
 
 const { url, title, image, imageWidth, imageHeight, description, asin } =
   Astro.props;
+
+const trimmedTitle = title?.trim() ?? "";
+const hasTitle = trimmedTitle.length > 0;
+const displayTitle = hasTitle ? trimmedTitle : url;
+const trimmedImage = image?.trim() || undefined;
+const trimmedDescription = description?.trim() || undefined;
+
+if (import.meta.env.DEV && !hasTitle) {
+  console.warn(`[amazon-embed] AmazonCard の title が空です (${url})`);
+}
 
 function toPositiveInt(value: number | string | undefined): number | undefined {
   if (typeof value === "number") {
@@ -46,11 +56,11 @@ const parsedHeight = toPositiveInt(imageHeight);
   >
     <div class="flex flex-col gap-4 sm:flex-row sm:items-center">
       {
-        image && (
+        trimmedImage && (
           <div class="mx-auto flex h-32 w-32 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-white p-2 sm:mx-0">
             <img
-              src={image}
-              alt={title}
+              src={trimmedImage}
+              alt={trimmedTitle}
               width={parsedWidth ?? 128}
               height={parsedHeight ?? 128}
               loading="lazy"
@@ -61,13 +71,18 @@ const parsedHeight = toPositiveInt(imageHeight);
         )
       }
       <div class="min-w-0 flex-1">
-        <p class="m-0 line-clamp-3 font-medium text-gray-900 dark:text-white group-hover:text-indigo-600 dark:group-hover:text-indigo-300">
-          {title}
+        <p
+          class:list={[
+            "m-0 line-clamp-3 font-medium text-gray-900 dark:text-white group-hover:text-indigo-600 dark:group-hover:text-indigo-300",
+            !hasTitle && "break-all",
+          ]}
+        >
+          {displayTitle}
         </p>
         {
-          description && (
+          trimmedDescription && (
             <p class="mt-1.5 mb-0 line-clamp-3 text-xs leading-relaxed text-gray-600 dark:text-darktheme-muted">
-              {description}
+              {trimmedDescription}
             </p>
           )
         }
