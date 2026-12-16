@@ -1,11 +1,15 @@
 ---
 import PostList from "@/components/PostList.astro";
 import ListLayout from "@/layouts/ListLayout.astro";
-import { getPosts, groupByTag } from "@/lib/posts";
+import { getFixturePosts, getPosts, groupByTag } from "@/lib/posts";
 import { MIN_POSTS_FOR_INDEXED_TAG, SITE } from "@/site.config";
 
 export async function getStaticPaths() {
-  const tags = groupByTag(await getPosts());
+  // フィクスチャのタグページ (/tags/e2e-*/) は E2E のビルドだけに出る。/tags/ の一覧には載らない
+  const tags = [
+    ...groupByTag(await getPosts()),
+    ...groupByTag(await getFixturePosts()),
+  ];
   return tags.map((tag) => ({ params: { tag: tag.name }, props: { tag } }));
 }
 

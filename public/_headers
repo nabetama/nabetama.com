@@ -14,3 +14,11 @@
 /feed.xml
   Content-Type: application/rss+xml; charset=utf-8
   Cache-Control: public, max-age=3600
+
+# E2E テスト専用の記事・タグのページ (E2E_FIXTURES=1 のビルドだけに出る)。
+# 本番のビルドには無いが、E2E 用の dist が万一配信されたときに検索エンジンに載せない
+/posts/e2e-*
+  X-Robots-Tag: noindex
+
+/tags/e2e-*
+  X-Robots-Tag: noindex

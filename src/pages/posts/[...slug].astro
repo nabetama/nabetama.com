@@ -2,18 +2,26 @@
 import { render } from "astro:content";
 import { mdxComponents } from "@/components/mdx";
 import PostLayout from "@/layouts/PostLayout.astro";
-import { adjacentPosts, getPosts, relatedPosts } from "@/lib/posts";
+import {
+  adjacentPosts,
+  getFixturePosts,
+  getPosts,
+  relatedPosts,
+} from "@/lib/posts";
 
+// フィクスチャ (E2E のビルドだけ) は、前後の記事・関連記事をフィクスチャの中だけで決める
 export async function getStaticPaths() {
-  const posts = await getPosts();
-  return posts.map((post) => ({
-    params: { slug: post.id },
-    props: {
-      post,
-      related: relatedPosts(post, posts),
-      ...adjacentPosts(post, posts),
-    },
-  }));
+  const groups = [await getPosts(), await getFixturePosts()];
+  return groups.flatMap((posts) =>
+    posts.map((post) => ({
+      params: { slug: post.id },
+      props: {
+        post,
+        related: relatedPosts(post, posts),
+        ...adjacentPosts(post, posts),
+      },
+    })),
+  );
 }
 
 const { post, related, newer, older } = Astro.props;

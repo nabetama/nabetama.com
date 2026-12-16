@@ -1,8 +1,9 @@
 import { type CollectionEntry, getCollection } from "astro:content";
 import { SITE } from "../site.config.ts";
+import { E2E_FIXTURES } from "./e2e-fixtures.ts";
 import { excerpt, firstImageUrl, readingMinutes } from "./text.ts";
 
-export type PostEntry = CollectionEntry<"posts">;
+export type PostEntry = CollectionEntry<"posts" | "e2ePosts">;
 
 /**
  * 画面・フィード・構造化データが使う記事の情報。
@@ -65,6 +66,19 @@ const byDateDesc = (a: Post, b: Post) =>
 export async function getPosts(): Promise<Post[]> {
   const entries = await getCollection(
     "posts",
+    (e) => import.meta.env.DEV || !e.data.draft,
+  );
+  return entries.map(toPost).sort(byDateDesc);
+}
+
+/**
+ * E2E テスト専用の記事を getPosts() と同じ規則で返す。E2E_FIXTURES が立っていなければ空。
+ * 一覧・フィード・タグ一覧・記事数は getPosts() だけを使うため、フィクスチャはそこに出ない。
+ */
+export async function getFixturePosts(): Promise<Post[]> {
+  if (!E2E_FIXTURES) return [];
+  const entries = await getCollection(
+    "e2ePosts",
     (e) => import.meta.env.DEV || !e.data.draft,
   );
   return entries.map(toPost).sort(byDateDesc);
