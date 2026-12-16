@@ -40,29 +40,29 @@ Paste an X post URL on its own line in a post to render it as a lightweight card
 
 ### Amazon product cards
 
-Amazon product cards render purely with HTML and CSS (no `<script>`). There are two ways to embed them; manual `<AmazonCard>` is the primary approach because Creators API access requires qualifying Associate sales.
+Amazon product cards render purely with HTML and CSS (no `<script>`). The most common workflow is to copy a `https://link.amazon/...` link from the Amazon Associates bar (SiteStripe) and paste it on its own line in a post. You can also write `<AmazonCard>` manually when Creators API credentials are not configured (API access requires qualifying Associate sales).
 
-#### Manual usage (recommended, no API required)
+#### Manual usage (no API required)
 
 ```mdx
 <AmazonCard
-  url="https://www.amazon.co.jp/dp/B000000000?tag=your-tag-22"
+  url="https://link.amazon/example"
   title="Product Name"
   image="https://m.media-amazon.com/images/I/example.jpg"
   description="Short summary of the product."
 />
 ```
 
-- `url` (required): Amazon product URL (kept as-is, including affiliate `tag` or shortened URL)
+- `url` (required): Amazon product URL (kept as-is, including SiteStripe `https://link.amazon/...` links, affiliate `tag` URLs, or other shortened URLs)
 - `title` (required): Product title
 - `image` (optional): Amazon-hosted product image URL (do not download or commit product images to the repository)
 - `imageWidth` / `imageHeight` (optional): Image dimensions
 - `description` (optional): Short product summary
 - `asin` (optional): 10-character ASIN
 
-#### Automatic conversion (optional, via Creators API)
+#### Automatic conversion (via Creators API)
 
-Pasting a Japanese Amazon product URL (`amazon.co.jp` / `www.amazon.co.jp` with `/dp/`, `/gp/product/`, `/gp/aw/d/`, or `/exec/obidos/ASIN/`, or a shortened `amzn.to` / `amzn.asia` URL) on its own line in a top-level paragraph converts it into an `<AmazonCard>` at build time. Inline links, labeled links (`[title](url)`), and links inside lists or blockquotes are left untouched. When API credentials are not set or fetching fails, the build succeeds and the URL remains a normal link.
+Pasting a Japanese Amazon product URL (`amazon.co.jp` / `www.amazon.co.jp` with `/dp/`, `/gp/product/`, `/gp/aw/d/`, or `/exec/obidos/ASIN/`) or a shortened URL (`link.amazon` — which redirects through `amzlinks.in` — `amzn.to`, or `amzn.asia`) on its own line in a top-level paragraph converts it into an `<AmazonCard>` at build time. Inline links, labeled links (`[title](url)`), and links inside lists or blockquotes are left untouched. Links that do not resolve to a product page (such as links to the Amazon homepage) remain normal links rather than becoming cards. When API credentials are not set, builds do not resolve shortened URLs over the network either (cached `shortUrls` and `items` entries in `src/content/amazon-items.json` are still used), and when fetching fails or credentials are absent, the build succeeds and the URL remains a normal link.
 
 To enable automatic fetching:
 
