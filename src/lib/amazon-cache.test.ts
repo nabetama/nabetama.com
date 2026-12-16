@@ -6,6 +6,8 @@ import path from "node:path";
 import { describe, it } from "node:test";
 import type { AmazonApiClient } from "./amazon-api.ts";
 import { createAmazonStore } from "./amazon-cache.ts";
+import { amazonEmbedPlugin, type MdxJsxFlowNode } from "./amazon-embed.ts";
+import type { MdastContext, MdastNode } from "./tweet-embed.ts";
 
 function withTempDir(fn: (dir: string) => Promise<void>) {
   return async () => {
@@ -470,6 +472,51 @@ describe("createAmazonStore", () => {
         await missingStore.get("https://www.amazon.co.jp/dp/B09B2SBHQK"),
         null,
       );
+    }),
+  );
+
+  it(
+    "キー無しのストアをプラグインに渡したとき、手書きの AmazonCard (商品 URL・短縮 URL) で fetch を呼ばずノードも変えない",
+    withTempDir(async (dir) => {
+      const cachePath = path.join(dir, "amazon-items.json");
+      writeFileSync(cachePath, JSON.stringify({ items: {}, shortUrls: {} }));
+
+      let fetchCalls = 0;
+      const store = createAmazonStore({
+        cachePath,
+        now: () => BASE_TIME,
+        fetch: async () => {
+          fetchCalls++;
+          throw new Error("should not fetch");
+        },
+      });
+      const plugin = amazonEmbedPlugin({ store });
+
+      const urls = [
+        "https://www.amazon.co.jp/dp/B09B2SBHQK",
+        "https://link.amazon/dummyId01",
+      ];
+      for (const url of urls) {
+        let replaced: MdastNode | undefined;
+        const ctx: MdastContext = {
+          parent: () => ({ type: "root" }),
+          replaceNode: (_node, next) => {
+            replaced = next;
+          },
+        };
+        const node: MdxJsxFlowNode = {
+          type: "mdxJsxFlowElement",
+          name: "AmazonCard",
+          attributes: [
+            { type: "mdxJsxAttribute", name: "url", value: url },
+            { type: "mdxJsxAttribute", name: "title", value: "手書き商品名" },
+          ],
+          children: [],
+        };
+        await plugin.mdxJsxFlowElement(node, ctx);
+        assert.equal(replaced, undefined);
+      }
+      assert.equal(fetchCalls, 0);
     }),
   );
 });
