@@ -5,6 +5,7 @@ import {
   type AmazonProductData,
   type AmazonStore,
   isAllowedAmazonHost,
+  isAmazonShortHost,
   parseAmazonUrl,
 } from "./amazon-embed.ts";
 
@@ -29,6 +30,8 @@ export interface AmazonStoreOptions {
 const DEFAULT_MAX_AGE_MS = 24 * 60 * 60 * 1000;
 const SHORT_URL_TIMEOUT_MS = 5000;
 const MAX_REDIRECTS = 5;
+const SHORT_URL_USER_AGENT =
+  "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
 
 function toProductData(item: CachedAmazonItem): AmazonProductData {
   const data: AmazonProductData = {
@@ -117,6 +120,7 @@ export function createAmazonStore({
       try {
         res = await fetch(current, {
           redirect: "manual",
+          headers: { "User-Agent": SHORT_URL_USER_AGENT },
           signal: AbortSignal.timeout(SHORT_URL_TIMEOUT_MS),
         });
       } catch {
@@ -151,6 +155,10 @@ export function createAmazonStore({
         shortUrls.set(shortUrl, parsed.asin);
         saveCache();
         return parsed.asin;
+      }
+
+      if (!isAmazonShortHost(nextUrl.hostname)) {
+        return warnShortFailure(shortUrl, "商品ページへのリンクではありません");
       }
 
       current = nextUrl.href;

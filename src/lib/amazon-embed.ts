@@ -29,13 +29,23 @@ export type ParsedAmazonUrl =
   | { kind: "product"; asin: string }
   | { kind: "short" };
 
-const SHORT_HOSTS = new Set(["amzn.to", "amzn.asia"]);
+const SHORT_HOSTS = new Set([
+  "amzn.to",
+  "amzn.asia",
+  "link.amazon",
+  "amzlinks.in",
+]);
 const PRODUCT_HOSTS = new Set(["www.amazon.co.jp", "amazon.co.jp"]);
 const ASIN_PATH_RE =
   /^(?:(?:\/[^/]+)?\/dp\/|\/gp\/product\/|\/gp\/aw\/d\/|\/exec\/obidos\/ASIN\/)([A-Za-z0-9]{10})(?:\/|$)/i;
 const ALLOWED_IMAGE_HOST_RE =
   /^(?:m\.media-amazon\.com|[a-z0-9-]+\.ssl-images-amazon\.com)$/i;
 const MAX_DESCRIPTION_LENGTH = 120;
+
+/** Amazon の短縮 URL ホストかどうか。 */
+export function isAmazonShortHost(hostname: string): boolean {
+  return SHORT_HOSTS.has(hostname.toLowerCase());
+}
 
 /** 対象の Amazon ホスト (日本ストアおよび短縮 URL) かどうか。 */
 export function isAllowedAmazonHost(hostname: string): boolean {
