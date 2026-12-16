@@ -40,31 +40,36 @@ Paste an X post URL on its own line in a post to render it as a lightweight card
 
 ### Amazon product cards
 
-Amazon product cards render purely with HTML and CSS (no `<script>`). The most common workflow is to copy a `https://link.amazon/...` link from the Amazon Associates bar (SiteStripe) and paste it on its own line in a post. You can also write `<AmazonCard>` manually when Creators API credentials are not configured (API access requires qualifying Associate sales).
+Amazon product cards render purely with HTML and CSS (no `<script>`). Paste a Japanese Amazon product URL (`amazon.co.jp` / `www.amazon.co.jp` with `/dp/`, `/gp/product/`, `/gp/aw/d/`, or `/exec/obidos/ASIN/`) or a shortened URL (`link.amazon` — which redirects through `amzlinks.in` — `amzn.to`, or `amzn.asia`) on its own line in a post:
 
-#### Manual usage (no API required)
+1. **When Creators API credentials (or a cached entry in `src/content/amazon-items.json`) are available**, the URL line is automatically rendered as an `<AmazonCard>` at build time without modifying the MDX source.
+2. **When the API is unavailable or fetching fails during `pnpm dev`**, the standalone URL line in `src/content/posts/*.mdx` is automatically rewritten into an `<AmazonCard>` draft so you can fill in `title`, `image`, and `description`:
 
 ```mdx
 <AmazonCard
   url="https://link.amazon/example"
-  title="Product Name"
-  image="https://m.media-amazon.com/images/I/example.jpg"
-  description="Short summary of the product."
+  title=""
+  image=""
+  description=""
 />
 ```
 
+- **Dev-only rewriting**: Source rewriting only runs during `pnpm dev` (never during `pnpm build` or when `CI` is set). In production builds without API access or cache, an unrewritten URL line stays a normal link and the build succeeds.
+- **Lines left untouched**: Inline URLs, labeled links (`[title](url)`), links inside lists, blockquotes, frontmatter, or fenced/indented code blocks, and lines not separated by blank lines (or the start/end of the file or frontmatter end) are never rewritten.
+- **Later API upgrade**: Once Creators API credentials become available (or a matching entry is cached in `src/content/amazon-items.json`), builds automatically replace `title`, `image`, `imageWidth`, `imageHeight`, `description`, and `asin` on `<AmazonCard>` elements with the API values while keeping `url` as written. If the API is unavailable, the card renders with the manually filled attributes (if `title` is empty, `url` is shown instead and a warning is logged in dev). Elements with an expression `url` (`url={...}`) or spread attributes (`{...props}`) are left untouched.
+
+#### `<AmazonCard>` props
+
 - `url` (required): Amazon product URL (kept as-is, including SiteStripe `https://link.amazon/...` links, affiliate `tag` URLs, or other shortened URLs)
-- `title` (required): Product title
+- `title` (optional, recommended): Product title (falls back to `url` when empty)
 - `image` (optional): Amazon-hosted product image URL (do not download or commit product images to the repository)
 - `imageWidth` / `imageHeight` (optional): Image dimensions
 - `description` (optional): Short product summary
 - `asin` (optional): 10-character ASIN
 
-When Creators API credentials are available (or a matching entry is cached in `src/content/amazon-items.json`), builds replace `title`, `image`, `imageWidth`, `imageHeight`, `description`, and `asin` with the API values while keeping `url` as written. If the API is unavailable or fetching fails, the card renders with the manually written attributes and the build succeeds. Elements with an expression `url` (`url={...}`) or spread attributes (`{...props}`) are left untouched.
+#### Enabling Creators API fetching
 
-#### Automatic conversion (via Creators API)
-
-Pasting a Japanese Amazon product URL (`amazon.co.jp` / `www.amazon.co.jp` with `/dp/`, `/gp/product/`, `/gp/aw/d/`, or `/exec/obidos/ASIN/`) or a shortened URL (`link.amazon` — which redirects through `amzlinks.in` — `amzn.to`, or `amzn.asia`) on its own line in a top-level paragraph converts it into an `<AmazonCard>` at build time. Inline links, labeled links (`[title](url)`), and links inside lists or blockquotes are left untouched. Links that do not resolve to a product page (such as links to the Amazon homepage) remain normal links rather than becoming cards. When API credentials are not set, builds do not resolve shortened URLs over the network either (cached `shortUrls` and `items` entries in `src/content/amazon-items.json` are still used), and when fetching fails or credentials are absent, the build succeeds and the URL remains a normal link.
+When API credentials are not set, builds do not resolve shortened URLs over the network either (cached `shortUrls` and `items` entries in `src/content/amazon-items.json` are still used). Links that do not resolve to a product page (such as links to the Amazon homepage) remain normal links rather than becoming cards.
 
 To enable automatic fetching:
 
@@ -85,7 +90,7 @@ To enable automatic fetching:
 | `src/lib/structured-data.ts` | JSON-LD (WebSite, Person, BlogPosting, BreadcrumbList, CollectionPage) |
 | `src/lib/date.ts`, `src/lib/text.ts` | date formatting (Asia/Tokyo), MDX → plain text |
 | `src/lib/tweet-embed.ts`, `src/lib/tweet-cache.ts` | Sätteri mdast plugin for X post URLs and oEmbed JSON cache store |
-| `src/lib/amazon-embed.ts`, `src/lib/amazon-api.ts`, `src/lib/amazon-cache.ts` | Sätteri mdast plugin for Amazon URLs, Creators API client, and JSON cache store |
+| `src/lib/amazon-embed.ts`, `src/lib/amazon-api.ts`, `src/lib/amazon-cache.ts`, `src/lib/amazon-scaffold.ts` | Sätteri mdast plugin for Amazon URLs, Creators API client, JSON cache store, and dev-only `<AmazonCard>` draft scaffolder |
 | `src/content/tweets.json` | cached X post text data committed alongside articles |
 | `src/content/amazon-items.json` | cached Amazon product metadata and short-URL map committed alongside articles |
 | `src/components/SEO.astro` | meta / OGP / Twitter card / JSON-LD in `<head>` |
