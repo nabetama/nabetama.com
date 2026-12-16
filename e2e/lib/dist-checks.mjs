@@ -230,9 +230,10 @@ export function buildSite({
   pngSizes = {},
   config = CONFIG,
 }) {
-  const pageMap = new Map(
-    Object.entries(pages).map(([p, html]) => [p.normalize("NFC"), strip(html)]),
+  const rawPages = new Map(
+    Object.entries(pages).map(([p, html]) => [p.normalize("NFC"), html]),
   );
+  const pageMap = new Map([...rawPages].map(([p, html]) => [p, strip(html)]));
   const fileSet = new Set([...files].map((f) => f.normalize("NFC")));
   for (const p of pageMap.keys()) {
     if (p === "/404/") fileSet.add("/404.html");
@@ -241,6 +242,8 @@ export function buildSite({
   const site = {
     config,
     pages: pageMap,
+    /** script (JSON-LD など) やコメントを残した HTML。D4 のフィクスチャの漏れの検索に使う。 */
+    rawPages,
     files: fileSet,
     feed: feedXml,
     sitemapUrls: [...sitemapXml.matchAll(/<loc>([^<]*)<\/loc>/g)].map((m) =>
@@ -511,13 +514,16 @@ export const CHECKS = [
       }
       for (const m of site.feed.matchAll(/\/(?:posts|tags)\/e2e-[^\s"<&]*/g))
         out.push({ path: "feed.xml", message: `フィクスチャの URL: ${m[0]}` });
-      for (const [path, html] of site.pages) {
+      // リンクに限らず、JSON-LD・link 要素・属性など HTML のどこかにフィクスチャの URL があれば漏れとみなす
+      for (const [path, html] of site.rawPages) {
         if (isFixturePath(path)) continue;
-        for (const a of findTags(html, "a")) {
-          const target = sitePath(site, a.attrs.href, path);
-          if (target && isFixturePath(target))
-            out.push({ path, message: `フィクスチャへのリンク: ${target}` });
-        }
+        const found = new Set(
+          [...html.matchAll(/\/(?:posts|tags)\/e2e-[^\s"'<>&?#)]*/g)].map(
+            (m) => m[0],
+          ),
+        );
+        for (const url of found)
+          out.push({ path, message: `フィクスチャの URL: ${url}` });
       }
       const prefixed = (s) => s.startsWith("e2e-");
       for (const post of site.content.fixtures) {

@@ -353,7 +353,34 @@ describe("壊れたサイトの問題を報告する", () => {
         },
         fixtures,
       }),
-      /^\/: フィクスチャへのリンク: \/posts\/e2e-one\/$/,
+      /^\/: フィクスチャの URL: \/posts\/e2e-one\/$/,
+    );
+    // リンク以外 (JSON-LD・link 要素) に入ったフィクスチャの URL も漏れとして見つける
+    assertProblem(
+      "D4",
+      site({
+        pages: {
+          ...withFixture,
+          "/posts/": doc("/posts/", {
+            body: '<h1>t</h1><script type="application/ld+json">{"url":"https://nabetama.com/posts/e2e-one/"}</script>',
+          }),
+        },
+        fixtures,
+      }),
+      /^\/posts\/: フィクスチャの URL: \/posts\/e2e-one\/$/,
+    );
+    assertProblem(
+      "D4",
+      site({
+        pages: {
+          ...withFixture,
+          "/": doc("/", {
+            body: '<h1>t</h1><link rel="prefetch" href="/tags/e2e-t/">',
+          }),
+        },
+        fixtures,
+      }),
+      /^\/: フィクスチャの URL: \/tags\/e2e-t\/$/,
     );
     assertProblem(
       "D4",

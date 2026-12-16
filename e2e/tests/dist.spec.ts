@@ -40,7 +40,9 @@ const SOURCES: Record<string, string[]> = {
     "src/pages/posts/index.astro",
     "src/pages/tags/index.astro",
   ],
-  D5: ["src/pages/", "src/components/", "src/layouts/", "astro.config.mjs"],
+  // ディレクトリの指定 (末尾が /) は、どのテストにも書かれていない新しいファイルをこの spec に結び付けるので、
+  // 移行前のリンク切れのテスト (quality.spec の sources("src/pages/")) と同じ範囲にとどめる
+  D5: ["src/pages/", "astro.config.mjs"],
   D6: [
     "src/pages/tags/[tag].astro",
     "src/pages/tags/index.astro",
