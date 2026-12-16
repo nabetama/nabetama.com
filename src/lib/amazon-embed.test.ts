@@ -4,6 +4,7 @@ import { describe, it } from "node:test";
 import {
   amazonEmbedPlugin,
   amazonUrlOfParagraph,
+  isAmazonShortHost,
   parseAmazonUrl,
   parseGetItemsResponse,
 } from "./amazon-embed.ts";
@@ -33,7 +34,7 @@ describe("parseAmazonUrl", () => {
     }
   });
 
-  it("amzn.to と amzn.asia は短縮 URL として判定する", () => {
+  it("amzn.to / amzn.asia / link.amazon / amzlinks.in は短縮 URL として判定する", () => {
     assert.deepEqual(parseAmazonUrl("https://amzn.to/3abcDEF"), {
       kind: "short",
     });
@@ -43,6 +44,15 @@ describe("parseAmazonUrl", () => {
     assert.deepEqual(parseAmazonUrl("http://amzn.to/3abcDEF"), {
       kind: "short",
     });
+    assert.deepEqual(parseAmazonUrl("https://link.amazon/dummyId01"), {
+      kind: "short",
+    });
+    assert.deepEqual(parseAmazonUrl("https://amzlinks.in/dummyId01"), {
+      kind: "short",
+    });
+    assert.equal(isAmazonShortHost("link.amazon"), true);
+    assert.equal(isAmazonShortHost("amzlinks.in"), true);
+    assert.equal(isAmazonShortHost("www.amazon.co.jp"), false);
   });
 
   it("対象外の URL や前後に文字・空白がある場合は null を返す", () => {
@@ -54,6 +64,8 @@ describe("parseAmazonUrl", () => {
       "https://www.amazon.co.jp/dp/B09B2SBHQ", // 9 桁
       "https://www.amazon.co.jp/dp/B09B2SBHQK1", // 11 桁
       "https://amzn.to/",
+      "https://link.amazon/",
+      "https://amzlinks.in/",
       "ftp://www.amazon.co.jp/dp/B09B2SBHQK",
       " https://www.amazon.co.jp/dp/B09B2SBHQK",
       "https://www.amazon.co.jp/dp/B09B2SBHQK ",
@@ -81,6 +93,24 @@ describe("amazonUrlOfParagraph", () => {
     };
     assert.equal(amazonUrlOfParagraph(linkParagraph, "root"), url);
     assert.equal(amazonUrlOfParagraph(textParagraph, "root"), url);
+
+    const shortUrl = "https://link.amazon/dummyId01";
+    const shortLinkParagraph: MdastNode = {
+      type: "paragraph",
+      children: [
+        {
+          type: "link",
+          url: shortUrl,
+          children: [{ type: "text", value: shortUrl }],
+        },
+      ],
+    };
+    const shortTextParagraph: MdastNode = {
+      type: "paragraph",
+      children: [{ type: "text", value: shortUrl }],
+    };
+    assert.equal(amazonUrlOfParagraph(shortLinkParagraph, "root"), shortUrl);
+    assert.equal(amazonUrlOfParagraph(shortTextParagraph, "root"), shortUrl);
   });
 
   it("文中の URL・ラベル付きリンク・親が root でない段落・Amazon 以外の URL は null を返す", () => {

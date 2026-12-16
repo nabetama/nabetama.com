@@ -191,6 +191,7 @@ describe("createAmazonStore", () => {
         null,
       );
       assert.equal(await store.get("https://amzn.to/3abcDEF"), null);
+      assert.equal(await store.get("https://link.amazon/dummyId01"), null);
       assert.equal(fetchCalls, 0);
     }),
   );
@@ -262,6 +263,139 @@ describe("createAmazonStore", () => {
       assert.equal(await store.get("https://amzn.to/noloc"), null);
       assert.equal(await store.get("https://amzn.to/neterr"), null);
       assert.equal(warnings.length, 4);
+    }),
+  );
+
+  it(
+    "link.amazon は UA 付きで 2 段リダイレクトを解決し、amazon.co.jp 本体は fetch しない",
+    withTempDir(async (dir) => {
+      const cachePath = path.join(dir, "amazon-items.json");
+      const fetchedUrls: string[] = [];
+      const fetchedInits: Array<RequestInit | undefined> = [];
+      const warnings: string[] = [];
+
+      const store = createAmazonStore({
+        cachePath,
+        now: () => BASE_TIME,
+        warn: (msg) => warnings.push(msg),
+        api: {
+          async getItem(asin) {
+            return { ok: true, data: { asin, title: `商品 ${asin}` } };
+          },
+        },
+        fetch: async (input, init) => {
+          const url = String(input);
+          fetchedUrls.push(url);
+          fetchedInits.push(init);
+
+          const headers = new Headers(init?.headers);
+          if (!headers.get("user-agent")) {
+            return new Response(null, { status: 404 });
+          }
+
+          if (url === "https://link.amazon/dummyId01") {
+            return new Response(null, {
+              status: 302,
+              headers: { location: "https://amzlinks.in/dummyId01" },
+            });
+          }
+          if (url === "https://amzlinks.in/dummyId01") {
+            return new Response(null, {
+              status: 302,
+              headers: {
+                location:
+                  "https://www.amazon.co.jp/Dummy-Product/dp/B000000000?tag=dummy-22",
+              },
+            });
+          }
+          throw new Error(`unexpected fetch: ${url}`);
+        },
+      });
+
+      const first = await store.get("https://link.amazon/dummyId01");
+      assert.deepEqual(first, {
+        asin: "B000000000",
+        title: "商品 B000000000",
+      });
+      assert.deepEqual(fetchedUrls, [
+        "https://link.amazon/dummyId01",
+        "https://amzlinks.in/dummyId01",
+      ]);
+      for (const init of fetchedInits) {
+        assert.equal(init?.redirect, "manual");
+        const ua = new Headers(init?.headers).get("user-agent");
+        assert.ok(ua && ua.length > 0);
+      }
+
+      // 2 回目はキャッシュから解決するため fetch しない
+      const second = await store.get("https://link.amazon/dummyId01");
+      assert.equal(second?.asin, "B000000000");
+      assert.equal(fetchedUrls.length, 2);
+      assert.equal(warnings.length, 0);
+
+      const saved = JSON.parse(readFileSync(cachePath, "utf8")) as {
+        shortUrls: Record<string, string>;
+      };
+      assert.equal(
+        saved.shortUrls["https://link.amazon/dummyId01"],
+        "B000000000",
+      );
+    }),
+  );
+
+  it(
+    "link.amazon の行き先がトップページなど商品ページ以外なら amazon.co.jp を fetch せず null を返す",
+    withTempDir(async (dir) => {
+      const cachePath = path.join(dir, "amazon-items.json");
+      writeFileSync(cachePath, JSON.stringify({ items: {}, shortUrls: {} }));
+      const fetchedUrls: string[] = [];
+      const warnings: string[] = [];
+
+      const store = createAmazonStore({
+        cachePath,
+        now: () => BASE_TIME,
+        warn: (msg) => warnings.push(msg),
+        api: {
+          async getItem() {
+            throw new Error("should not call api");
+          },
+        },
+        fetch: async (input, init) => {
+          const url = String(input);
+          fetchedUrls.push(url);
+          if (!new Headers(init?.headers).get("user-agent")) {
+            return new Response(null, { status: 404 });
+          }
+          if (url === "https://link.amazon/dummyTop01") {
+            return new Response(null, {
+              status: 302,
+              headers: { location: "https://amzlinks.in/dummyTop01" },
+            });
+          }
+          if (url === "https://amzlinks.in/dummyTop01") {
+            return new Response(null, {
+              status: 302,
+              headers: {
+                location: "https://www.amazon.co.jp?linkCode=dummy",
+              },
+            });
+          }
+          throw new Error(`unexpected fetch: ${url}`);
+        },
+      });
+
+      assert.equal(await store.get("https://link.amazon/dummyTop01"), null);
+      assert.deepEqual(fetchedUrls, [
+        "https://link.amazon/dummyTop01",
+        "https://amzlinks.in/dummyTop01",
+      ]);
+      assert.equal(warnings.length, 1);
+      assert.match(warnings[0], /商品ページへのリンクではありません/);
+
+      const saved = JSON.parse(readFileSync(cachePath, "utf8")) as {
+        shortUrls: Record<string, string>;
+      };
+      assert.deepEqual(saved.shortUrls, {});
     }),
   );
 
