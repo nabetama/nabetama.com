@@ -1,6 +1,6 @@
 {
-  "commit": "4969607322ca2fe15f719cfd8165f64fda8a2a8d",
-  "updatedAt": "2026-12-16T08:25:56.720Z",
+  "commit": "2d5e9d35e3ba459ba9814feadac9b58c3be1c425",
+  "updatedAt": "2026-12-16T08:55:17.615Z",
   "templates": {
     "src/pages/[page].astro": {
       "file": "src/pages/[page].astro",
