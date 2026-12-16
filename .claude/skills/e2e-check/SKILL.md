@@ -5,7 +5,7 @@ description: nabetama.com をローカルでビルドし、ビルドしたサイ
 
 # e2e-check
 
-ローカルビルド → preview サーバー → UI 変更検知と自動テスト生成 → Playwright による E2E → HTML レポート、を `pnpm e2e` 1 コマンドで実行する。
+E2E 用のローカルビルド (`E2E_FIXTURES=1`。E2E 専用の記事を含む) → preview サーバー → UI 変更検知 (代表ページ) → Playwright による E2E → HTML レポート、を `pnpm e2e` 1 コマンドで実行する。
 この skill では、そのレポートを読んで失敗原因を調べ、UI・仕様の変更に合わせてテストを追加し、結果をユーザーに報告する。
 
 ## 構成
@@ -13,12 +13,15 @@ description: nabetama.com をローカルでビルドし、ビルドしたサイ
 | パス                            | 役割                                                                                                                                          |
 | ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
 | `e2e/run.mjs`                   | `pnpm e2e` の本体。ビルド・サーバー起動・UI 収集・テスト実行・レポート出力を順に行う                                                          |
-| `e2e/tests/*.spec.ts`           | 手書きのシナリオテスト。`test.describe` の名前がレポートの「シナリオ」、`test` の名前が「テストケース」になる                                 |
-| `e2e/tests/fixtures.ts`         | `test` / `step` / `snap` / `sources` などのテスト用ヘルパー                                                                                   |
-| `e2e/tests/generated/*.spec.ts` | UI インベントリから毎回自動生成されるテスト。**手で編集しない**                                                                               |
-| `e2e/tests/inventory-tests.ts`  | 自動生成テストの手順 (要素の表示・リンク先・aria-expanded の切り替え)                                                                         |
+| `e2e/fixtures/`                 | E2E 専用の記事 (`content/posts/`) とポスト・Amazon のキャッシュ。`E2E_FIXTURES=1` のビルドにだけ出る。id とタグは `e2e-` で始める               |
+| `e2e/fixtures/content/posts/e2e-catalog.mdx` | カタログ記事。サイトが対応する記法・本文の CSS・MDX コンポーネントの例をすべて載せる                                              |
+| `e2e/tests/*.spec.ts`           | シナリオテスト。`test.describe` の名前がレポートの「シナリオ」、`test` の名前が「テストケース」になる                                         |
+| `e2e/tests/fixtures.ts`         | `test` / `step` / `snap` / `sources` などのヘルパーと、フィクスチャ・代表ページの定数 (`CATALOG`・`REPRESENTATIVE_PATHS` など)              |
+| `e2e/tests/ui-inventory.spec.ts` | ベースラインの要素が代表ページで記録どおりに見える (見えない) ことを確かめる                                                                 |
+| `e2e/tests/dist.spec.ts`        | dist の静的チェック (`e2e/lib/dist-checks.mjs`) をテストとして実行する。ブラウザは使わない                                                   |
 | `e2e/ui-baseline.json`          | UI インベントリのベースライン。コミットして共有する                                                                                           |
-| `e2e/lib/inventory.mjs`         | 全ページを PC 幅・スマホ幅で巡回して UI 要素を収集し、ベースラインと比較する                                                                  |
+| `e2e/lib/inventory.mjs`         | テンプレートごとの代表ページ (`REPRESENTATIVES`) を PC 幅・スマホ幅で開いて UI 要素を収集し、ベースラインと比較する                           |
+| `e2e/lib/dist-checks.mjs`       | ビルド後の `dist/` の全ページに対する不変条件 (h1・alt・メタ・リンク切れ・タグ・前後の記事など)。`pnpm e2e:dist` で単体実行できる (数秒)     |
 | `e2e/lib/check-coverage.mjs`    | 実装の変更に対して関連テスト (`sources()` で参照しているもの) が更新されているかの判定。`pnpm e2e:check`・Stop hook・pre-push hook・CI で使う |
 | `e2e/lib/diagnose.mjs`          | エラーメッセージと変更ファイルから「想定原因」「修正提案」を作るルール                                                                        |
 | `e2e-report/`                   | 出力先 (git 管理外)。`index.html` がレポート、`summary.md` が Markdown のサマリ                                                               |
@@ -28,13 +31,15 @@ description: nabetama.com をローカルでビルドし、ビルドしたサイ
 ### 1. 実行する
 
 ```sh
-pnpm e2e                    # ビルドから全部 (約 1 分)
-pnpm e2e --skip-build       # dist/ が最新のとき
-pnpm e2e --quick            # UI 巡回を各テンプレート 5 ページに絞る
+pnpm e2e                    # E2E 用のビルドから全部 (約 30 秒)
+pnpm e2e --skip-build       # dist/ が E2E 用にビルド済みで最新のとき
 pnpm e2e -- --grep "記事ページ"   # 一部のシナリオだけ実行 (UI 検知は行われる)
+pnpm e2e:dist               # dist の静的チェックだけ (ブラウザなし。数秒)
 ```
 
 Bash の timeout は 600000 にする。テストが失敗すると終了コード 1 になるが、レポートは必ず出力される。
+ポートが使用中なら始めずに止まるので、`E2E_PORT=<空いているポート>` を付けて実行する。
+`--skip-build` は `E2E_FIXTURES=1` でビルドした dist でないと止まる (通常の `pnpm build` の dist にはフィクスチャが無い)。
 
 ### 2. 結果を読む
 
@@ -74,7 +79,7 @@ summary.md の想定原因はエラーメッセージに対するルールベー
 ### 4. UI・仕様の変更に合わせてテストを追加する
 
 `pnpm e2e` は UI インベントリをベースラインと比べ、差分を summary.md の「UI 変更」とレポートの「UI 変更検知」に出す。
-**要素が追加された場合、表示確認・リンク先・開閉の自動テストは `e2e/tests/generated/` に生成済み**。ここでは自動テストで確かめられない操作と仕様のテストを手で追加する。
+ベースラインにある要素が消えた・見え方が変わったときは `ui-inventory.spec.ts` が失敗する。追加された要素は、ベースラインを更新すると以後 `ui-inventory.spec.ts` が見え方と開閉を確かめる。ここではそれで確かめられない操作と仕様のテストを手で追加する。
 
 1. 差分を見る: 要素追加・要素削除・表示変化 (PC 幅/スマホ幅で見える/見えないが変わった)・head 要素の増減・ページ追加/削除。
 2. インベントリに出ない仕様変更も拾う: `pnpm e2e:check` で「関連する E2E テストが更新されていない実装ファイル」を出し、それぞれの `git diff main -- <ファイル>` を読んで、文言・件数 (`slice` の範囲)・並び順・フィルタ条件・スクリプトの挙動の変更を探す。テスト更新が不要と判断した変更は、コミットに `E2E-Not-Needed: <理由>` trailer を付ける (付けないと pre-push hook と CI で止まる)。
@@ -83,7 +88,10 @@ summary.md の想定原因はエラーメッセージに対するルールベー
    - 新しいページ → そのページ固有の内容 (見出し・一覧の件数や順序・パンくず) のシナリオテスト
    - 文言・リンク先の変更 → それを参照している既存テストの更新 (要素削除・表示変化の行に、参照している手書きテストの `ファイル:行` が出る)
    - 要素・ページの削除 → 参照しているテストの削除または修正
-4. 追加先は対象ページに対応する既存の spec (`home` / `navigation` / `archive` / `post` / `tags` / `static-pages` / `seo` / `quality`)。どれにも当たらなければ新しい spec を作る。
+4. 追加先は対象ページに対応する既存の spec (`home` / `navigation` / `archive` / `post` / `tags` / `static-pages` / `seo` / `quality` / `tweet-embed` / `amazon-card`)。どれにも当たらなければ新しい spec を作る。
+   - 新しい記法・MDX コンポーネント・本文の CSS に対応したら、カタログ記事 (`e2e/fixtures/content/posts/e2e-catalog.mdx`) に例を足し、`post.spec.ts` などで検証する。
+   - 全ページ・全記事に成り立つべき条件 (h1 の数・alt・リンク切れなど) は、ブラウザを使わず `e2e/lib/dist-checks.mjs` にチェックを足す (`dist-checks.test.mjs` に単体テストも足す)。
+   - 新しいページテンプレート (`src/pages/`) を足したら、`e2e/lib/inventory.mjs` の `REPRESENTATIVES` に代表ページを足す (足さないと UI 収集がエラーで止まる)。
 5. `pnpm e2e --skip-build` で追加したテストが通ることを確かめる。
 6. 変更が意図どおりなら `pnpm e2e --skip-build --update-baseline` でベースラインを更新する。**意図しない変更 (不具合) ならベースラインを更新しない**。更新するまで差分は毎回表示される。
 
@@ -115,9 +123,11 @@ test.describe("シナリオ名 (例: ハンバーガーメニュー (スマホ))
 
 - 操作は必ず `step(page, "<日本語の操作>", ...)` で包む。レポートの「実施した操作」とスクリーンショットになる。
 - `sources(...)` には検証対象の実装ファイルを書く。
-- 記事の件数・タイトルなどコンテンツに依存する値は固定値にせず、一覧や RSS から取得して突き合わせる (記事を追加してもテストが壊れないようにする)。
+- 実記事を一覧から探さない。記事ページの検証はフィクスチャ (`CATALOG`・`FIXTURE_NEWER`・`FIXTURE_OLDER`・`TAG_COMMON` など) を開き、期待値を固定で書く。足りない例はフィクスチャに足す。`test.skip` で「該当する記事が無ければ飛ばす」は書かない。
+- トップや一覧など実記事が並ぶページで件数・順序を確かめるときは、固定値にせず一覧や RSS から取得して突き合わせる。実記事のページへ遷移した結果は URL と `article header h1` で確かめる (本文に h1 がある記事もあるため)。
+- テスト中はローカルのプレビュー以外への通信を `fixtures.ts` が止めている。外部の応答が要るテストは `page.route` で個別に返す (`tweet-embed.spec.ts` の偽の widgets.js など)。
 - 開閉メニューの「閉じている」は `toBeHidden` では判定できない (opacity:0 / max-height:0 の要素は Playwright では visible 扱い)。`toHaveCSS("opacity", "0")` か `aria-expanded` で判定する。
-- 外部サイト (imgur など) のリソースはローカルから読めないことがあるので検証対象にしない。
+- 外部サイト (imgur など) のリソースは検証対象にしない (テスト中は読み込まれない)。
 
 ### 5. 報告する
 
