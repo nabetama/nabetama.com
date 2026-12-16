@@ -49,5 +49,6 @@ jobs:
         run: pnpm build
         env:
           E2E_FIXTURES: "1"
+          ASTRO_TELEMETRY_DISABLED: "1"
       - name: dist の静的チェック
         run: node e2e/lib/check-dist.mjs

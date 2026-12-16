@@ -109,9 +109,10 @@ async function main() {
   } else {
     console.log("\n▶ ビルド: E2E_FIXTURES=1 pnpm build");
     const t0 = Date.now();
+    // E2E のビルドはネットワークに出ない。Astro の利用状況の送信 (telemetry) も止める
     const { code, log } = await run("pnpm", ["build"], {
       capture: true,
-      env: { E2E_FIXTURES: "1" },
+      env: { E2E_FIXTURES: "1", ASTRO_TELEMETRY_DISABLED: "1" },
     });
     const build = {
       ok: code === 0,
