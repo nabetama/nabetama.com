@@ -1,4 +1,5 @@
 import {
+  blockXEmbeds,
   expect,
   latestPostPath,
   MOBILE,
@@ -28,6 +29,7 @@ test.describe("品質チェック (PC)", () => {
       "src/layouts/PostLayout.astro",
     ),
     async ({ page, issues }) => {
+      await blockXEmbeds(page);
       for (const path of await mainPaths(page)) {
         await step(page, `${path} を開く`, async () => {
           await page.goto(path);
@@ -43,6 +45,7 @@ test.describe("品質チェック (PC)", () => {
     "主要ページで同一オリジンのリソース (CSS / JS / 画像) の読み込み失敗がない",
     sources("src/layouts/BaseLayout.astro", "public/"),
     async ({ page, issues }) => {
+      await blockXEmbeds(page);
       for (const path of await mainPaths(page)) {
         await step(page, `${path} を開く`, async () => {
           await page.goto(path);

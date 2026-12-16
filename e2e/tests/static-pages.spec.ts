@@ -1,4 +1,4 @@
-import { expect, sources, step, test } from "./fixtures";
+import { blockXEmbeds, expect, sources, step, test } from "./fixtures";
 
 const PAGES = [
   { path: "/about/", source: "src/pages/[page].astro", lang: "ja" },
@@ -33,6 +33,7 @@ test.describe("固定ページ", () => {
       `${path} の同一オリジンの画像がすべて読み込めている`,
       sources(source),
       async ({ page, baseURL }) => {
+        await blockXEmbeds(page);
         await step(
           page,
           `${path} を開いて最下部までスクロールする`,
