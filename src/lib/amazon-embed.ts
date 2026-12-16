@@ -215,9 +215,115 @@ export function parseGetItemsResponse(
   return data;
 }
 
+/** MDX JSX の属性 (式値やスプレッド属性も含む)。 */
+export interface MdxJsxAnyAttribute {
+  type: string;
+  name?: string;
+  value?: unknown;
+}
+
+/** 通常の mdxJsxAttribute (値は文字列または式など)。 */
+export interface MdxJsxNamedAttribute {
+  type: "mdxJsxAttribute";
+  name: string;
+  value?: unknown;
+}
+
+/** 手書きの MDX JSX 要素ノード。 */
+export interface MdxJsxFlowNode extends Omit<MdastNode, "name" | "attributes"> {
+  name?: string | null;
+  attributes?: readonly MdxJsxAnyAttribute[];
+}
+
+const IMAGE_ATTR_NAMES = ["image", "imageWidth", "imageHeight"] as const;
+const MANAGED_ATTR_NAMES = new Set<string>([
+  "url",
+  "asin",
+  "title",
+  "description",
+  ...IMAGE_ATTR_NAMES,
+]);
+
+function isNamedJsxAttribute(
+  attr: MdxJsxAnyAttribute,
+): attr is MdxJsxNamedAttribute {
+  return attr.type === "mdxJsxAttribute" && typeof attr.name === "string";
+}
+
+function buildAmazonCardAttributes(
+  url: string,
+  data: AmazonProductData,
+  existing: readonly MdxJsxNamedAttribute[] = [],
+): MdxJsxNamedAttribute[] {
+  const existingByName = new Map(existing.map((attr) => [attr.name, attr]));
+  const attributes: MdxJsxNamedAttribute[] = [
+    existingByName.get("url") ?? {
+      type: "mdxJsxAttribute",
+      name: "url",
+      value: url,
+    },
+    { type: "mdxJsxAttribute", name: "asin", value: data.asin },
+    { type: "mdxJsxAttribute", name: "title", value: data.title },
+  ];
+
+  if (data.description) {
+    attributes.push({
+      type: "mdxJsxAttribute",
+      name: "description",
+      value: data.description,
+    });
+  } else {
+    const existingDescription = existingByName.get("description");
+    if (existingDescription) attributes.push(existingDescription);
+  }
+
+  if (data.image) {
+    attributes.push(
+      { type: "mdxJsxAttribute", name: "image", value: data.image.url },
+      {
+        type: "mdxJsxAttribute",
+        name: "imageWidth",
+        value: String(data.image.width),
+      },
+      {
+        type: "mdxJsxAttribute",
+        name: "imageHeight",
+        value: String(data.image.height),
+      },
+    );
+  } else {
+    for (const name of IMAGE_ATTR_NAMES) {
+      const existingAttr = existingByName.get(name);
+      if (existingAttr) attributes.push(existingAttr);
+    }
+  }
+
+  for (const attr of existing) {
+    if (!MANAGED_ATTR_NAMES.has(attr.name)) {
+      attributes.push(attr);
+    }
+  }
+
+  return attributes;
+}
+
+function areAttributesEqual(
+  prev: readonly MdxJsxNamedAttribute[],
+  next: readonly MdxJsxNamedAttribute[],
+): boolean {
+  if (prev.length !== next.length) return false;
+  for (let i = 0; i < prev.length; i++) {
+    if (prev[i].name !== next[i].name || prev[i].value !== next[i].value) {
+      return false;
+    }
+  }
+  return true;
+}
+
 /**
- * Amazon URL だけの段落を `<AmazonCard />` に置き換える Sätteri の mdast プラグイン。
- * 取得に失敗した場合はビルドを落とさず通常のリンクのまま残す。
+ * Amazon URL だけの段落を `<AmazonCard />` に置き換え、
+ * 手書きの `<AmazonCard />` にもビルド時に API の値を反映する Sätteri の mdast プラグイン。
+ * 取得に失敗した場合はビルドを落とさず元のノードを残す。
  */
 export function amazonEmbedPlugin({ store }: { store: AmazonStore }) {
   return {
@@ -244,39 +350,36 @@ export function amazonEmbedPlugin({ store }: { store: AmazonStore }) {
         return;
       }
 
-      const attributes: MdxJsxAttribute[] = [
-        { type: "mdxJsxAttribute", name: "url", value: url },
-        { type: "mdxJsxAttribute", name: "asin", value: data.asin },
-        { type: "mdxJsxAttribute", name: "title", value: data.title },
-      ];
-      if (data.description) {
-        attributes.push({
-          type: "mdxJsxAttribute",
-          name: "description",
-          value: data.description,
-        });
-      }
-      if (data.image) {
-        attributes.push(
-          { type: "mdxJsxAttribute", name: "image", value: data.image.url },
-          {
-            type: "mdxJsxAttribute",
-            name: "imageWidth",
-            value: String(data.image.width),
-          },
-          {
-            type: "mdxJsxAttribute",
-            name: "imageHeight",
-            value: String(data.image.height),
-          },
-        );
-      }
-
+      const attributes = buildAmazonCardAttributes(url, data);
       ctx.replaceNode(node, {
         type: "mdxJsxFlowElement",
         name: "AmazonCard",
-        attributes,
+        attributes: attributes as MdxJsxAttribute[],
         children: [],
+      });
+    },
+    async mdxJsxFlowElement(node: MdxJsxFlowNode, ctx: MdastContext) {
+      if (node.name !== "AmazonCard") return;
+      const rawAttributes = node.attributes ?? [];
+      if (!rawAttributes.every(isNamedJsxAttribute)) return;
+
+      const urlAttr = rawAttributes.find((attr) => attr.name === "url");
+      if (!urlAttr || typeof urlAttr.value !== "string") return;
+
+      const url = urlAttr.value;
+      if (!parseAmazonUrl(url)) return;
+
+      const data = await store.get(url);
+      if (!data) return;
+
+      const attributes = buildAmazonCardAttributes(url, data, rawAttributes);
+      if (areAttributesEqual(rawAttributes, attributes)) return;
+
+      ctx.replaceNode(node as MdastNode, {
+        type: "mdxJsxFlowElement",
+        name: "AmazonCard",
+        attributes: attributes as MdxJsxAttribute[],
+        children: node.children ?? [],
       });
     },
   };
