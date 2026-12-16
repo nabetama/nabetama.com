@@ -64,6 +64,14 @@ const date = tweetDate(id);
   ></div>
 </figure>
 
+<style>
+  /* ダークテーマ時に親の color-scheme: dark と X 埋め込み iframe 内の color-scheme が異なると、
+     ブラウザが iframe の背景を不透明な白で塗り角丸の外側が白くなるため light に戻す */
+  [data-tweet-embed] :global(iframe) {
+    color-scheme: light;
+  }
+</style>
+
 <script>
   interface TwttrWidgets {
     createTweet(
