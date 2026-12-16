@@ -4,7 +4,7 @@ nabetama.com (Astro の静的ブログ) で作業するエージェント (Claud
 
 ## 変更の種類
 
-- **記事の作成・編集** (`src/content/posts/`, `src/content/pages/`, `src/content/tweets.json` (ポストのキャッシュ), 記事用の画像): 人が行う。E2E の確認は不要。
+- **記事の作成・編集** (`src/content/posts/`, `src/content/pages/`, `src/content/tweets.json` (ポストのキャッシュ), `src/content/amazon-items.json` (商品情報のキャッシュ), 記事用の画像): 人が行う。E2E の確認は不要。
 - **アプリケーションの実装** (上記以外の `src/`, `astro.config.mjs`): エージェントが行う。下記の E2E の確認が必須。
 
 ## 実装を変更したら必ず行うこと
