@@ -1,0 +1,83 @@
+---
+/**
+ * Amazon 商品カード (HTML と CSS のみ、JS なし)。
+ * 手書き (`<AmazonCard url="..." title="..." />`) と、URL 行の自動変換のどちらでも使う。
+ */
+interface Props {
+  url: string;
+  title: string;
+  image?: string;
+  imageWidth?: number | string;
+  imageHeight?: number | string;
+  description?: string;
+  asin?: string;
+}
+
+const { url, title, image, imageWidth, imageHeight, description, asin } =
+  Astro.props;
+
+function toPositiveInt(value: number | string | undefined): number | undefined {
+  if (typeof value === "number") {
+    return Number.isFinite(value) && value > 0 ? Math.round(value) : undefined;
+  }
+  if (typeof value === "string" && value.trim()) {
+    const parsed = Number(value);
+    return Number.isFinite(parsed) && parsed > 0
+      ? Math.round(parsed)
+      : undefined;
+  }
+  return undefined;
+}
+
+const parsedWidth = toPositiveInt(imageWidth);
+const parsedHeight = toPositiveInt(imageHeight);
+---
+
+<aside
+  class="not-prose mx-auto my-6 max-w-[550px]"
+  data-amazon-card
+  data-amazon-asin={asin}
+>
+  <a
+    href={url}
+    target="_blank"
+    rel="sponsored nofollow noopener"
+    class="group block overflow-hidden rounded-xl border border-gray-200 dark:border-darktheme-border bg-white dark:bg-darktheme-card p-4 text-sm leading-relaxed text-gray-800 dark:text-darktheme-font no-underline transition-colors hover:border-indigo-300 dark:hover:border-indigo-400/60"
+  >
+    <div class="flex flex-col gap-4 sm:flex-row sm:items-center">
+      {
+        image && (
+          <div class="mx-auto flex h-32 w-32 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-white p-2 sm:mx-0">
+            <img
+              src={image}
+              alt={title}
+              width={parsedWidth ?? 128}
+              height={parsedHeight ?? 128}
+              loading="lazy"
+              decoding="async"
+              class="max-h-full max-w-full object-contain"
+            />
+          </div>
+        )
+      }
+      <div class="min-w-0 flex-1">
+        <p class="m-0 line-clamp-3 font-medium text-gray-900 dark:text-white group-hover:text-indigo-600 dark:group-hover:text-indigo-300">
+          {title}
+        </p>
+        {
+          description && (
+            <p class="mt-1.5 mb-0 line-clamp-3 text-xs leading-relaxed text-gray-600 dark:text-darktheme-muted">
+              {description}
+            </p>
+          )
+        }
+        <p class="mt-2.5 mb-0 text-xs text-gray-500 dark:text-darktheme-muted">
+          <span class="text-indigo-600 dark:text-indigo-300 group-hover:underline underline-offset-2">
+            Amazon.co.jp で見る
+          </span>
+          {" "}・ PR
+        </p>
+      </div>
+    </div>
+  </a>
+</aside>

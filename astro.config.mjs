@@ -1,12 +1,39 @@
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { satteri } from "@astrojs/markdown-satteri";
 import mdx from "@astrojs/mdx";
 import sitemap from "@astrojs/sitemap";
 import tailwindcss from "@tailwindcss/vite";
 import { defineConfig } from "astro/config";
+import { createAmazonApi } from "./src/lib/amazon-api.ts";
+import { createAmazonStore } from "./src/lib/amazon-cache.ts";
+import { amazonEmbedPlugin } from "./src/lib/amazon-embed.ts";
 import { createTweetStore } from "./src/lib/tweet-cache.ts";
 import { tweetEmbedPlugin } from "./src/lib/tweet-embed.ts";
 import { MIN_POSTS_FOR_INDEXED_TAG } from "./src/site.config.ts";
+
+if (existsSync(".env.local")) {
+  process.loadEnvFile(".env.local");
+}
+
+function createConfiguredAmazonApi() {
+  const credentialId = process.env.AMAZON_CREATORS_CREDENTIAL_ID?.trim();
+  const credentialSecret =
+    process.env.AMAZON_CREATORS_CREDENTIAL_SECRET?.trim();
+  const credentialVersion =
+    process.env.AMAZON_CREATORS_CREDENTIAL_VERSION?.trim();
+  const partnerTag = process.env.AMAZON_PARTNER_TAG?.trim();
+  if (!credentialId || !credentialSecret || !credentialVersion || !partnerTag) {
+    return undefined;
+  }
+  return createAmazonApi({
+    credentials: {
+      credentialId,
+      credentialSecret,
+      credentialVersion,
+      partnerTag,
+    },
+  });
+}
 
 const SITE_URL = "https://nabetama.com";
 const POSTS_DIR = "./src/content/posts";
@@ -64,13 +91,19 @@ export default defineConfig({
   // CSS は約 10KB と小さいため HTML に埋め込み、描画を止めるリクエストを 1 本減らす
   build: { inlineStylesheets: "always" },
   // コメントの文字色が背景とのコントラスト比 4.5:1 を満たすテーマ (github-dark は約 3:1)
-  // ポスト URL だけの段落をカードに変換する mdast プラグインを Sätteri に渡す
+  // ポスト URL・Amazon 商品 URL だけの段落をカードに変換する mdast プラグインを Sätteri に渡す
   markdown: {
     shikiConfig: { theme: "github-dark-default" },
     processor: satteri({
       mdastPlugins: [
         tweetEmbedPlugin({
           store: createTweetStore({ cachePath: "./src/content/tweets.json" }),
+        }),
+        amazonEmbedPlugin({
+          store: createAmazonStore({
+            cachePath: "./src/content/amazon-items.json",
+            api: createConfiguredAmazonApi(),
+          }),
         }),
       ],
     }),
