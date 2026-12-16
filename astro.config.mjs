@@ -7,6 +7,7 @@ import { defineConfig } from "astro/config";
 import { createAmazonApi } from "./src/lib/amazon-api.ts";
 import { createAmazonStore } from "./src/lib/amazon-cache.ts";
 import { amazonEmbedPlugin } from "./src/lib/amazon-embed.ts";
+import { createAmazonScaffolder } from "./src/lib/amazon-scaffold.ts";
 import { createTweetStore } from "./src/lib/tweet-cache.ts";
 import { tweetEmbedPlugin } from "./src/lib/tweet-embed.ts";
 import { MIN_POSTS_FOR_INDEXED_TAG } from "./src/site.config.ts";
@@ -83,6 +84,12 @@ function postLastmods() {
 const lastmods = postLastmods();
 const thinTags = thinTagUrls();
 
+let isDev = false;
+const amazonScaffolder = createAmazonScaffolder({
+  postsDir: POSTS_DIR,
+  enabled: () => isDev && !process.env.CI,
+});
+
 export default defineConfig({
   site: SITE_URL,
   output: "static",
@@ -104,11 +111,21 @@ export default defineConfig({
             cachePath: "./src/content/amazon-items.json",
             api: createConfiguredAmazonApi(),
           }),
+          onMissing: ({ url, fileURL }) =>
+            amazonScaffolder.scaffold(fileURL, url),
         }),
       ],
     }),
   },
   integrations: [
+    {
+      name: "amazon-card-scaffold-mode",
+      hooks: {
+        "astro:config:setup"({ command }) {
+          isDev = command === "dev";
+        },
+      },
+    },
     mdx(),
     sitemap({
       filter: (page) => !thinTags.has(page),

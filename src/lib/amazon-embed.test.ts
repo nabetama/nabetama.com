@@ -277,9 +277,10 @@ describe("parseGetItemsResponse", () => {
 describe("amazonEmbedPlugin", () => {
   const url = "https://www.amazon.co.jp/dp/B09B2SBHQK?tag=nabetama-22";
 
-  function makeCtx(parentType: string) {
+  function makeCtx(parentType: string, fileURL?: URL) {
     let replaced: MdastNode | undefined;
     const ctx: MdastContext = {
+      fileURL,
       parent: () => ({ type: parentType }),
       replaceNode: (_node, next) => {
         replaced = next;
@@ -657,5 +658,118 @@ describe("amazonEmbedPlugin", () => {
     const { ctx, getReplaced } = makeCtx("root");
     await plugin.mdxJsxFlowElement(node, ctx);
     assert.equal(getReplaced(), undefined);
+  });
+
+  it("paragraph で store.get が null を返したときだけ onMissing が URL と fileURL で呼ばれる", async () => {
+    const missingUrl = "https://link.amazon/dummyId01";
+    const fileURL = new URL("file:///tmp/example-post.mdx");
+    const calls: Array<{ url: string; fileURL: URL | undefined }> = [];
+
+    const plugin = amazonEmbedPlugin({
+      store: {
+        async get() {
+          return null;
+        },
+      },
+      onMissing(info) {
+        calls.push(info);
+      },
+    });
+
+    const node: MdastNode = {
+      type: "paragraph",
+      children: [{ type: "text", value: missingUrl }],
+    };
+    const { ctx, getReplaced } = makeCtx("root", fileURL);
+    await plugin.paragraph(node, ctx);
+
+    assert.deepEqual(calls, [{ url: missingUrl, fileURL }]);
+    assert.deepEqual(getReplaced(), {
+      type: "paragraph",
+      children: [
+        {
+          type: "link",
+          url: missingUrl,
+          children: [{ type: "text", value: missingUrl }],
+        },
+      ],
+    });
+  });
+
+  it("store.get が値を返したときと手書きの AmazonCard では onMissing を呼ばない", async () => {
+    const dummyUrl = "https://www.amazon.co.jp/dp/B000000001";
+    const fileURL = new URL("file:///tmp/example-post.mdx");
+    const calls: Array<{ url: string; fileURL: URL | undefined }> = [];
+
+    const hitPlugin = amazonEmbedPlugin({
+      store: {
+        async get() {
+          return { asin: "B000000001", title: "テスト商品" };
+        },
+      },
+      onMissing(info) {
+        calls.push(info);
+      },
+    });
+    const paragraphNode: MdastNode = {
+      type: "paragraph",
+      children: [{ type: "text", value: dummyUrl }],
+    };
+    await hitPlugin.paragraph(paragraphNode, makeCtx("root", fileURL).ctx);
+
+    const missPlugin = amazonEmbedPlugin({
+      store: {
+        async get() {
+          return null;
+        },
+      },
+      onMissing(info) {
+        calls.push(info);
+      },
+    });
+    const jsxNode: MdxJsxFlowNode = {
+      type: "mdxJsxFlowElement",
+      name: "AmazonCard",
+      attributes: [
+        { type: "mdxJsxAttribute", name: "url", value: dummyUrl },
+        { type: "mdxJsxAttribute", name: "title", value: "" },
+      ],
+      children: [],
+    };
+    await missPlugin.mdxJsxFlowElement(jsxNode, makeCtx("root", fileURL).ctx);
+
+    assert.deepEqual(calls, []);
+  });
+
+  it("onMissing が例外を投げてもビルドを落とさず link 段落への変換を続ける", async () => {
+    const dummyUrl = "https://link.amazon/dummyId01";
+    const plugin = amazonEmbedPlugin({
+      store: {
+        async get() {
+          return null;
+        },
+      },
+      async onMissing() {
+        throw new Error("boom");
+      },
+    });
+
+    const node: MdastNode = {
+      type: "paragraph",
+      children: [{ type: "text", value: dummyUrl }],
+    };
+    const { ctx, getReplaced } = makeCtx("root");
+    await plugin.paragraph(node, ctx);
+
+    assert.deepEqual(getReplaced(), {
+      type: "paragraph",
+      children: [
+        {
+          type: "link",
+          url: dummyUrl,
+          children: [{ type: "text", value: dummyUrl }],
+        },
+      ],
+    });
   });
 });
