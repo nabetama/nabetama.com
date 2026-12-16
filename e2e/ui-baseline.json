@@ -1,10 +1,11 @@
 {
-  "commit": "b23c2f1ce6163061dce30afd78b5784e84995fdc",
-  "updatedAt": "2026-11-13T02:20:27.222Z",
+  "commit": "4969607322ca2fe15f719cfd8165f64fda8a2a8d",
+  "updatedAt": "2026-12-16T08:25:56.720Z",
   "templates": {
-    "src/pages/index.astro": {
-      "file": "src/pages/index.astro",
-      "route": "/",
+    "src/pages/[page].astro": {
+      "file": "src/pages/[page].astro",
+      "route": "/[page]/",
+      "path": "/about/",
       "kind": "page",
       "status": 200,
       "head": [
@@ -40,6 +41,8 @@
       "elements": {
         "body <footer>": {
           "type": "landmark",
+          "region": "body",
+          "tag": "footer",
           "selector": "footer",
           "text": "",
           "linkKind": null,
@@ -52,6 +55,8 @@
         },
         "body <header>": {
           "type": "landmark",
+          "region": "body",
+          "tag": "header",
           "selector": "header",
           "text": "",
           "linkKind": null,
@@ -64,6 +69,8 @@
         },
         "body <main>": {
           "type": "landmark",
+          "region": "body",
+          "tag": "main",
           "selector": "main",
           "text": "",
           "linkKind": null,
@@ -76,6 +83,8 @@
         },
         "body a[href=\"#:anchor\"]": {
           "type": "interactive",
+          "region": "body",
+          "tag": "a",
           "selector": "body a[href^=\"#\"]",
           "text": "",
           "linkKind": "anchor",
@@ -88,6 +97,8 @@
         },
         "footer <nav aria-label=\"フッター\">": {
           "type": "landmark",
+          "region": "footer",
+          "tag": "nav",
           "selector": "footer nav[aria-label=\"フッター\"]",
           "text": "",
           "linkKind": null,
@@ -100,6 +111,8 @@
         },
         "footer a[aria-label=\"GitHub\"][href=\"https://github.com/nabetama\"]": {
           "type": "interactive",
+          "region": "footer",
+          "tag": "a",
           "selector": "footer a[aria-label=\"GitHub\"][href=\"https://github.com/nabetama\"]",
           "text": "",
           "linkKind": "external",
@@ -112,6 +125,8 @@
         },
         "footer a[aria-label=\"RSS フィード\"][href=\"/feed.xml\"]": {
           "type": "interactive",
+          "region": "footer",
+          "tag": "a",
           "selector": "footer a[aria-label=\"RSS フィード\"][href=\"/feed.xml\"]",
           "text": "",
           "linkKind": "internal",
@@ -124,6 +139,8 @@
         },
         "footer a[aria-label=\"X (Twitter)\"][href=\"https://x.com/nabetama\"]": {
           "type": "interactive",
+          "region": "footer",
+          "tag": "a",
           "selector": "footer a[aria-label=\"X (Twitter)\"][href=\"https://x.com/nabetama\"]",
           "text": "",
           "linkKind": "external",
@@ -136,6 +153,8 @@
         },
         "footer a[href=\"/\"] \"nabetama.com\"": {
           "type": "interactive",
+          "region": "footer",
+          "tag": "a",
           "selector": "footer a[href=\"/\"]",
           "text": "nabetama.com",
           "linkKind": "internal",
@@ -148,6 +167,8 @@
         },
         "footer a[href=\"/about/\"] \"About me\"": {
           "type": "interactive",
+          "region": "footer",
+          "tag": "a",
           "selector": "footer a[href=\"/about/\"]",
           "text": "About me",
           "linkKind": "internal",
@@ -160,6 +181,8 @@
         },
         "footer a[href=\"/posts/\"] \"Archive\"": {
           "type": "interactive",
+          "region": "footer",
+          "tag": "a",
           "selector": "footer a[href=\"/posts/\"]",
           "text": "Archive",
           "linkKind": "internal",
@@ -172,6 +195,8 @@
         },
         "footer a[href=\"/tags/\"] \"Tags\"": {
           "type": "interactive",
+          "region": "footer",
+          "tag": "a",
           "selector": "footer a[href=\"/tags/\"]",
           "text": "Tags",
           "linkKind": "internal",
@@ -182,20 +207,10 @@
             "mobile": true
           }
         },
-        "header <h1>": {
-          "type": "landmark",
-          "selector": "header h1",
-          "text": "",
-          "linkKind": null,
-          "href": null,
-          "ariaExpanded": false,
-          "viewports": {
-            "desktop": true,
-            "mobile": true
-          }
-        },
         "header <nav aria-label=\"メイン (スマホ)\">": {
           "type": "landmark",
+          "region": "header",
+          "tag": "nav",
           "selector": "header nav[aria-label=\"メイン (スマホ)\"]",
           "text": "",
           "linkKind": null,
@@ -208,6 +223,8 @@
         },
         "header <nav aria-label=\"メイン\">": {
           "type": "landmark",
+          "region": "header",
+          "tag": "nav",
           "selector": "header nav[aria-label=\"メイン\"]",
           "text": "",
           "linkKind": null,
@@ -220,6 +237,8 @@
         },
         "header a[href=\"/\"] \"nabetama.com\"": {
           "type": "interactive",
+          "region": "header",
+          "tag": "a",
           "selector": "header a[href=\"/\"]",
           "text": "nabetama.com",
           "linkKind": "internal",
@@ -232,6 +251,8 @@
         },
         "header a[href=\"/about/\"] \"About me\"": {
           "type": "interactive",
+          "region": "header",
+          "tag": "a",
           "selector": "header a[href=\"/about/\"]",
           "text": "About me",
           "linkKind": "internal",
@@ -244,6 +265,8 @@
         },
         "header a[href=\"/posts/\"] \"Archive\"": {
           "type": "interactive",
+          "region": "header",
+          "tag": "a",
           "selector": "header a[href=\"/posts/\"]",
           "text": "Archive",
           "linkKind": "internal",
@@ -256,6 +279,8 @@
         },
         "header a[href=\"/tags/\"] \"Tags\"": {
           "type": "interactive",
+          "region": "header",
+          "tag": "a",
           "selector": "header a[href=\"/tags/\"]",
           "text": "Tags",
           "linkKind": "internal",
@@ -268,6 +293,8 @@
         },
         "header button#menu-toggle[aria-label=\"メニュー\"]": {
           "type": "interactive",
+          "region": "header",
+          "tag": "button",
           "selector": "header button#menu-toggle[aria-label=\"メニュー\"]",
           "text": "",
           "linkKind": null,
@@ -280,6 +307,8 @@
         },
         "header button#theme-toggle[aria-label=\"ダークモード\"]": {
           "type": "interactive",
+          "region": "header",
+          "tag": "button",
           "selector": "header button#theme-toggle[aria-label=\"ダークモード\"]",
           "text": "",
           "linkKind": null,
@@ -292,6 +321,8 @@
         },
         "header nav#mobile-menu": {
           "type": "structure",
+          "region": "header",
+          "tag": "nav",
           "selector": "#mobile-menu",
           "text": "",
           "linkKind": null,
@@ -304,6 +335,8 @@
         },
         "main <article>": {
           "type": "landmark",
+          "region": "main",
+          "tag": "article",
           "selector": "main article",
           "text": "",
           "linkKind": null,
@@ -314,11 +347,13 @@
             "mobile": true
           }
         },
-        "main a[href=\"/posts/:slug/\"]": {
-          "type": "interactive",
-          "selector": "main a[href^=\"/posts/\"]",
+        "main <h1>": {
+          "type": "landmark",
+          "region": "main",
+          "tag": "h1",
+          "selector": "main h1",
           "text": "",
-          "linkKind": "dynamic",
+          "linkKind": null,
           "href": null,
           "ariaExpanded": false,
           "viewports": {
@@ -326,23 +361,13 @@
             "mobile": true
           }
         },
-        "main a[href=\"/posts/\"] \"すべての記事を見る (85件)\"": {
-          "type": "interactive",
-          "selector": "main a[href=\"/posts/\"]",
-          "text": "すべての記事を見る (85件)",
-          "linkKind": "internal",
-          "href": "/posts/",
-          "ariaExpanded": false,
-          "viewports": {
-            "desktop": true,
-            "mobile": true
-          }
-        },
-        "main a[href=\"/tags/:tag/\"]": {
-          "type": "interactive",
-          "selector": "main a[href^=\"/tags/\"]",
+        "main <header>": {
+          "type": "landmark",
+          "region": "main",
+          "tag": "header",
+          "selector": "main header",
           "text": "",
-          "linkKind": "dynamic",
+          "linkKind": null,
           "href": null,
           "ariaExpanded": false,
           "viewports": {
@@ -350,12 +375,28 @@
             "mobile": true
           }
         },
-        "main a[href=\"/tags/\"] \"すべてのタグ\"": {
+        "main <nav aria-label=\"パンくずリスト\">": {
+          "type": "landmark",
+          "region": "main",
+          "tag": "nav",
+          "selector": "main nav[aria-label=\"パンくずリスト\"]",
+          "text": "",
+          "linkKind": null,
+          "href": null,
+          "ariaExpanded": false,
+          "viewports": {
+            "desktop": true,
+            "mobile": true
+          }
+        },
+        "main a[href=\"/\"] \"Home\"": {
           "type": "interactive",
-          "selector": "main a[href=\"/tags/\"]",
-          "text": "すべてのタグ",
+          "region": "main",
+          "tag": "a",
+          "selector": "main a[href=\"/\"]",
+          "text": "Home",
           "linkKind": "internal",
-          "href": "/tags/",
+          "href": "/",
           "ariaExpanded": false,
           "viewports": {
             "desktop": true,
@@ -364,6 +405,8 @@
         },
         "main main#main": {
           "type": "structure",
+          "region": "main",
+          "tag": "main",
           "selector": "#main",
           "text": "",
           "linkKind": null,
@@ -379,6 +422,7 @@
     "src/pages/404.astro": {
       "file": "src/pages/404.astro",
       "route": "/404/",
+      "path": "/__e2e-not-found__/",
       "kind": "not-found",
       "status": 404,
       "head": [
@@ -415,6 +459,8 @@
       "elements": {
         "body <footer>": {
           "type": "landmark",
+          "region": "body",
+          "tag": "footer",
           "selector": "footer",
           "text": "",
           "linkKind": null,
@@ -427,6 +473,8 @@
         },
         "body <header>": {
           "type": "landmark",
+          "region": "body",
+          "tag": "header",
           "selector": "header",
           "text": "",
           "linkKind": null,
@@ -439,6 +487,8 @@
         },
         "body <main>": {
           "type": "landmark",
+          "region": "body",
+          "tag": "main",
           "selector": "main",
           "text": "",
           "linkKind": null,
@@ -451,6 +501,8 @@
         },
         "body a[href=\"#:anchor\"]": {
           "type": "interactive",
+          "region": "body",
+          "tag": "a",
           "selector": "body a[href^=\"#\"]",
           "text": "",
           "linkKind": "anchor",
@@ -463,6 +515,8 @@
         },
         "footer <nav aria-label=\"フッター\">": {
           "type": "landmark",
+          "region": "footer",
+          "tag": "nav",
           "selector": "footer nav[aria-label=\"フッター\"]",
           "text": "",
           "linkKind": null,
@@ -475,6 +529,8 @@
         },
         "footer a[aria-label=\"GitHub\"][href=\"https://github.com/nabetama\"]": {
           "type": "interactive",
+          "region": "footer",
+          "tag": "a",
           "selector": "footer a[aria-label=\"GitHub\"][href=\"https://github.com/nabetama\"]",
           "text": "",
           "linkKind": "external",
@@ -487,6 +543,8 @@
         },
         "footer a[aria-label=\"RSS フィード\"][href=\"/feed.xml\"]": {
           "type": "interactive",
+          "region": "footer",
+          "tag": "a",
           "selector": "footer a[aria-label=\"RSS フィード\"][href=\"/feed.xml\"]",
           "text": "",
           "linkKind": "internal",
@@ -499,6 +557,8 @@
         },
         "footer a[aria-label=\"X (Twitter)\"][href=\"https://x.com/nabetama\"]": {
           "type": "interactive",
+          "region": "footer",
+          "tag": "a",
           "selector": "footer a[aria-label=\"X (Twitter)\"][href=\"https://x.com/nabetama\"]",
           "text": "",
           "linkKind": "external",
@@ -511,6 +571,8 @@
         },
         "footer a[href=\"/\"] \"nabetama.com\"": {
           "type": "interactive",
+          "region": "footer",
+          "tag": "a",
           "selector": "footer a[href=\"/\"]",
           "text": "nabetama.com",
           "linkKind": "internal",
@@ -523,6 +585,8 @@
         },
         "footer a[href=\"/about/\"] \"About me\"": {
           "type": "interactive",
+          "region": "footer",
+          "tag": "a",
           "selector": "footer a[href=\"/about/\"]",
           "text": "About me",
           "linkKind": "internal",
@@ -535,6 +599,8 @@
         },
         "footer a[href=\"/posts/\"] \"Archive\"": {
           "type": "interactive",
+          "region": "footer",
+          "tag": "a",
           "selector": "footer a[href=\"/posts/\"]",
           "text": "Archive",
           "linkKind": "internal",
@@ -547,6 +613,8 @@
         },
         "footer a[href=\"/tags/\"] \"Tags\"": {
           "type": "interactive",
+          "region": "footer",
+          "tag": "a",
           "selector": "footer a[href=\"/tags/\"]",
           "text": "Tags",
           "linkKind": "internal",
@@ -559,6 +627,8 @@
         },
         "header <nav aria-label=\"メイン (スマホ)\">": {
           "type": "landmark",
+          "region": "header",
+          "tag": "nav",
           "selector": "header nav[aria-label=\"メイン (スマホ)\"]",
           "text": "",
           "linkKind": null,
@@ -571,6 +641,8 @@
         },
         "header <nav aria-label=\"メイン\">": {
           "type": "landmark",
+          "region": "header",
+          "tag": "nav",
           "selector": "header nav[aria-label=\"メイン\"]",
           "text": "",
           "linkKind": null,
@@ -583,6 +655,8 @@
         },
         "header a[href=\"/\"] \"nabetama.com\"": {
           "type": "interactive",
+          "region": "header",
+          "tag": "a",
           "selector": "header a[href=\"/\"]",
           "text": "nabetama.com",
           "linkKind": "internal",
@@ -595,6 +669,8 @@
         },
         "header a[href=\"/about/\"] \"About me\"": {
           "type": "interactive",
+          "region": "header",
+          "tag": "a",
           "selector": "header a[href=\"/about/\"]",
           "text": "About me",
           "linkKind": "internal",
@@ -607,6 +683,8 @@
         },
         "header a[href=\"/posts/\"] \"Archive\"": {
           "type": "interactive",
+          "region": "header",
+          "tag": "a",
           "selector": "header a[href=\"/posts/\"]",
           "text": "Archive",
           "linkKind": "internal",
@@ -619,6 +697,8 @@
         },
         "header a[href=\"/tags/\"] \"Tags\"": {
           "type": "interactive",
+          "region": "header",
+          "tag": "a",
           "selector": "header a[href=\"/tags/\"]",
           "text": "Tags",
           "linkKind": "internal",
@@ -631,6 +711,8 @@
         },
         "header button#menu-toggle[aria-label=\"メニュー\"]": {
           "type": "interactive",
+          "region": "header",
+          "tag": "button",
           "selector": "header button#menu-toggle[aria-label=\"メニュー\"]",
           "text": "",
           "linkKind": null,
@@ -643,6 +725,8 @@
         },
         "header button#theme-toggle[aria-label=\"ダークモード\"]": {
           "type": "interactive",
+          "region": "header",
+          "tag": "button",
           "selector": "header button#theme-toggle[aria-label=\"ダークモード\"]",
           "text": "",
           "linkKind": null,
@@ -655,6 +739,8 @@
         },
         "header nav#mobile-menu": {
           "type": "structure",
+          "region": "header",
+          "tag": "nav",
           "selector": "#mobile-menu",
           "text": "",
           "linkKind": null,
@@ -667,6 +753,8 @@
         },
         "main <article>": {
           "type": "landmark",
+          "region": "main",
+          "tag": "article",
           "selector": "main article",
           "text": "",
           "linkKind": null,
@@ -679,6 +767,8 @@
         },
         "main <h1>": {
           "type": "landmark",
+          "region": "main",
+          "tag": "h1",
           "selector": "main h1",
           "text": "",
           "linkKind": null,
@@ -691,6 +781,8 @@
         },
         "main a[href=\"/\"] \"トップページへ戻る\"": {
           "type": "interactive",
+          "region": "main",
+          "tag": "a",
           "selector": "main a[href=\"/\"]",
           "text": "トップページへ戻る",
           "linkKind": "internal",
@@ -703,6 +795,8 @@
         },
         "main a[href=\"/posts/:slug/\"]": {
           "type": "interactive",
+          "region": "main",
+          "tag": "a",
           "selector": "main a[href^=\"/posts/\"]",
           "text": "",
           "linkKind": "dynamic",
@@ -715,6 +809,8 @@
         },
         "main a[href=\"/posts/\"] \"記事一覧\"": {
           "type": "interactive",
+          "region": "main",
+          "tag": "a",
           "selector": "main a[href=\"/posts/\"]",
           "text": "記事一覧",
           "linkKind": "internal",
@@ -727,6 +823,8 @@
         },
         "main a[href=\"/tags/\"] \"タグ一覧\"": {
           "type": "interactive",
+          "region": "main",
+          "tag": "a",
           "selector": "main a[href=\"/tags/\"]",
           "text": "タグ一覧",
           "linkKind": "internal",
@@ -739,6 +837,8 @@
         },
         "main main#main": {
           "type": "structure",
+          "region": "main",
+          "tag": "main",
           "selector": "#main",
           "text": "",
           "linkKind": null,
@@ -754,14 +854,16 @@
     "src/pages/feed.xml.ts": {
       "file": "src/pages/feed.xml.ts",
       "route": "/feed.xml",
+      "path": "/feed.xml",
       "kind": "endpoint",
       "status": 200,
       "head": [],
       "elements": {}
     },
-    "src/pages/posts/index.astro": {
-      "file": "src/pages/posts/index.astro",
-      "route": "/posts/",
+    "src/pages/index.astro": {
+      "file": "src/pages/index.astro",
+      "route": "/",
+      "path": "/",
       "kind": "page",
       "status": 200,
       "head": [
@@ -797,6 +899,8 @@
       "elements": {
         "body <footer>": {
           "type": "landmark",
+          "region": "body",
+          "tag": "footer",
           "selector": "footer",
           "text": "",
           "linkKind": null,
@@ -809,6 +913,8 @@
         },
         "body <header>": {
           "type": "landmark",
+          "region": "body",
+          "tag": "header",
           "selector": "header",
           "text": "",
           "linkKind": null,
@@ -821,6 +927,8 @@
         },
         "body <main>": {
           "type": "landmark",
+          "region": "body",
+          "tag": "main",
           "selector": "main",
           "text": "",
           "linkKind": null,
@@ -833,6 +941,8 @@
         },
         "body a[href=\"#:anchor\"]": {
           "type": "interactive",
+          "region": "body",
+          "tag": "a",
           "selector": "body a[href^=\"#\"]",
           "text": "",
           "linkKind": "anchor",
@@ -845,6 +955,8 @@
         },
         "footer <nav aria-label=\"フッター\">": {
           "type": "landmark",
+          "region": "footer",
+          "tag": "nav",
           "selector": "footer nav[aria-label=\"フッター\"]",
           "text": "",
           "linkKind": null,
@@ -857,6 +969,8 @@
         },
         "footer a[aria-label=\"GitHub\"][href=\"https://github.com/nabetama\"]": {
           "type": "interactive",
+          "region": "footer",
+          "tag": "a",
           "selector": "footer a[aria-label=\"GitHub\"][href=\"https://github.com/nabetama\"]",
           "text": "",
           "linkKind": "external",
@@ -869,6 +983,8 @@
         },
         "footer a[aria-label=\"RSS フィード\"][href=\"/feed.xml\"]": {
           "type": "interactive",
+          "region": "footer",
+          "tag": "a",
           "selector": "footer a[aria-label=\"RSS フィード\"][href=\"/feed.xml\"]",
           "text": "",
           "linkKind": "internal",
@@ -881,6 +997,8 @@
         },
         "footer a[aria-label=\"X (Twitter)\"][href=\"https://x.com/nabetama\"]": {
           "type": "interactive",
+          "region": "footer",
+          "tag": "a",
           "selector": "footer a[aria-label=\"X (Twitter)\"][href=\"https://x.com/nabetama\"]",
           "text": "",
           "linkKind": "external",
@@ -893,6 +1011,8 @@
         },
         "footer a[href=\"/\"] \"nabetama.com\"": {
           "type": "interactive",
+          "region": "footer",
+          "tag": "a",
           "selector": "footer a[href=\"/\"]",
           "text": "nabetama.com",
           "linkKind": "internal",
@@ -905,6 +1025,8 @@
         },
         "footer a[href=\"/about/\"] \"About me\"": {
           "type": "interactive",
+          "region": "footer",
+          "tag": "a",
           "selector": "footer a[href=\"/about/\"]",
           "text": "About me",
           "linkKind": "internal",
@@ -917,6 +1039,8 @@
         },
         "footer a[href=\"/posts/\"] \"Archive\"": {
           "type": "interactive",
+          "region": "footer",
+          "tag": "a",
           "selector": "footer a[href=\"/posts/\"]",
           "text": "Archive",
           "linkKind": "internal",
@@ -929,6 +1053,8 @@
         },
         "footer a[href=\"/tags/\"] \"Tags\"": {
           "type": "interactive",
+          "region": "footer",
+          "tag": "a",
           "selector": "footer a[href=\"/tags/\"]",
           "text": "Tags",
           "linkKind": "internal",
@@ -939,8 +1065,24 @@
             "mobile": true
           }
         },
+        "header <h1>": {
+          "type": "landmark",
+          "region": "header",
+          "tag": "h1",
+          "selector": "header h1",
+          "text": "",
+          "linkKind": null,
+          "href": null,
+          "ariaExpanded": false,
+          "viewports": {
+            "desktop": true,
+            "mobile": true
+          }
+        },
         "header <nav aria-label=\"メイン (スマホ)\">": {
           "type": "landmark",
+          "region": "header",
+          "tag": "nav",
           "selector": "header nav[aria-label=\"メイン (スマホ)\"]",
           "text": "",
           "linkKind": null,
@@ -953,6 +1095,8 @@
         },
         "header <nav aria-label=\"メイン\">": {
           "type": "landmark",
+          "region": "header",
+          "tag": "nav",
           "selector": "header nav[aria-label=\"メイン\"]",
           "text": "",
           "linkKind": null,
@@ -965,6 +1109,8 @@
         },
         "header a[href=\"/\"] \"nabetama.com\"": {
           "type": "interactive",
+          "region": "header",
+          "tag": "a",
           "selector": "header a[href=\"/\"]",
           "text": "nabetama.com",
           "linkKind": "internal",
@@ -977,6 +1123,8 @@
         },
         "header a[href=\"/about/\"] \"About me\"": {
           "type": "interactive",
+          "region": "header",
+          "tag": "a",
           "selector": "header a[href=\"/about/\"]",
           "text": "About me",
           "linkKind": "internal",
@@ -989,6 +1137,8 @@
         },
         "header a[href=\"/posts/\"] \"Archive\"": {
           "type": "interactive",
+          "region": "header",
+          "tag": "a",
           "selector": "header a[href=\"/posts/\"]",
           "text": "Archive",
           "linkKind": "internal",
@@ -1001,6 +1151,8 @@
         },
         "header a[href=\"/tags/\"] \"Tags\"": {
           "type": "interactive",
+          "region": "header",
+          "tag": "a",
           "selector": "header a[href=\"/tags/\"]",
           "text": "Tags",
           "linkKind": "internal",
@@ -1013,6 +1165,8 @@
         },
         "header button#menu-toggle[aria-label=\"メニュー\"]": {
           "type": "interactive",
+          "region": "header",
+          "tag": "button",
           "selector": "header button#menu-toggle[aria-label=\"メニュー\"]",
           "text": "",
           "linkKind": null,
@@ -1025,6 +1179,8 @@
         },
         "header button#theme-toggle[aria-label=\"ダークモード\"]": {
           "type": "interactive",
+          "region": "header",
+          "tag": "button",
           "selector": "header button#theme-toggle[aria-label=\"ダークモード\"]",
           "text": "",
           "linkKind": null,
@@ -1037,6 +1193,8 @@
         },
         "header nav#mobile-menu": {
           "type": "structure",
+          "region": "header",
+          "tag": "nav",
           "selector": "#mobile-menu",
           "text": "",
           "linkKind": null,
@@ -1049,6 +1207,8 @@
         },
         "main <article>": {
           "type": "landmark",
+          "region": "main",
+          "tag": "article",
           "selector": "main article",
           "text": "",
           "linkKind": null,
@@ -1059,68 +1219,10 @@
             "mobile": true
           }
         },
-        "main <h1>": {
-          "type": "landmark",
-          "selector": "main h1",
-          "text": "",
-          "linkKind": null,
-          "href": null,
-          "ariaExpanded": false,
-          "viewports": {
-            "desktop": true,
-            "mobile": true
-          }
-        },
-        "main <header>": {
-          "type": "landmark",
-          "selector": "main header",
-          "text": "",
-          "linkKind": null,
-          "href": null,
-          "ariaExpanded": false,
-          "viewports": {
-            "desktop": true,
-            "mobile": true
-          }
-        },
-        "main <nav aria-label=\"パンくずリスト\">": {
-          "type": "landmark",
-          "selector": "main nav[aria-label=\"パンくずリスト\"]",
-          "text": "",
-          "linkKind": null,
-          "href": null,
-          "ariaExpanded": false,
-          "viewports": {
-            "desktop": true,
-            "mobile": true
-          }
-        },
-        "main <nav aria-label=\"年で移動\">": {
-          "type": "landmark",
-          "selector": "main nav[aria-label=\"年で移動\"]",
-          "text": "",
-          "linkKind": null,
-          "href": null,
-          "ariaExpanded": false,
-          "viewports": {
-            "desktop": true,
-            "mobile": true
-          }
-        },
-        "main a[href=\"/\"] \"Home\"": {
-          "type": "interactive",
-          "selector": "main a[href=\"/\"]",
-          "text": "Home",
-          "linkKind": "internal",
-          "href": "/",
-          "ariaExpanded": false,
-          "viewports": {
-            "desktop": true,
-            "mobile": true
-          }
-        },
         "main a[href=\"/posts/:slug/\"]": {
           "type": "interactive",
+          "region": "main",
+          "tag": "a",
           "selector": "main a[href^=\"/posts/\"]",
           "text": "",
           "linkKind": "dynamic",
@@ -1131,362 +1233,14 @@
             "mobile": true
           }
         },
-        "main a[href=\"#:anchor\"]": {
+        "main a[href=\"/posts/\"] \"すべての記事を見る (:n件)\"": {
           "type": "interactive",
-          "selector": "main a[href^=\"#\"]",
+          "region": "main",
+          "tag": "a",
+          "selector": "main a[href=\"/posts/\"]",
           "text": "",
-          "linkKind": "anchor",
-          "href": null,
-          "ariaExpanded": false,
-          "viewports": {
-            "desktop": true,
-            "mobile": true
-          }
-        },
-        "main main#main": {
-          "type": "structure",
-          "selector": "#main",
-          "text": "",
-          "linkKind": null,
-          "href": null,
-          "ariaExpanded": false,
-          "viewports": {
-            "desktop": true,
-            "mobile": true
-          }
-        }
-      }
-    },
-    "src/pages/tags/index.astro": {
-      "file": "src/pages/tags/index.astro",
-      "route": "/tags/",
-      "kind": "page",
-      "status": 200,
-      "head": [
-        "link[rel=\"alternate\"]",
-        "link[rel=\"apple-touch-icon\"]",
-        "link[rel=\"canonical\"]",
-        "link[rel=\"icon\"]",
-        "link[rel=\"manifest\"]",
-        "link[rel=\"sitemap\"]",
-        "meta[name=\"author\"]",
-        "meta[name=\"color-scheme\"]",
-        "meta[name=\"description\"]",
-        "meta[name=\"theme-color\"]",
-        "meta[name=\"twitter:card\"]",
-        "meta[name=\"twitter:creator\"]",
-        "meta[name=\"twitter:description\"]",
-        "meta[name=\"twitter:image\"]",
-        "meta[name=\"twitter:image:alt\"]",
-        "meta[name=\"twitter:site\"]",
-        "meta[name=\"twitter:title\"]",
-        "meta[name=\"viewport\"]",
-        "meta[property=\"og:description\"]",
-        "meta[property=\"og:image\"]",
-        "meta[property=\"og:image:alt\"]",
-        "meta[property=\"og:image:height\"]",
-        "meta[property=\"og:image:width\"]",
-        "meta[property=\"og:locale\"]",
-        "meta[property=\"og:site_name\"]",
-        "meta[property=\"og:title\"]",
-        "meta[property=\"og:type\"]",
-        "meta[property=\"og:url\"]"
-      ],
-      "elements": {
-        "body <footer>": {
-          "type": "landmark",
-          "selector": "footer",
-          "text": "",
-          "linkKind": null,
-          "href": null,
-          "ariaExpanded": false,
-          "viewports": {
-            "desktop": true,
-            "mobile": true
-          }
-        },
-        "body <header>": {
-          "type": "landmark",
-          "selector": "header",
-          "text": "",
-          "linkKind": null,
-          "href": null,
-          "ariaExpanded": false,
-          "viewports": {
-            "desktop": true,
-            "mobile": true
-          }
-        },
-        "body <main>": {
-          "type": "landmark",
-          "selector": "main",
-          "text": "",
-          "linkKind": null,
-          "href": null,
-          "ariaExpanded": false,
-          "viewports": {
-            "desktop": true,
-            "mobile": true
-          }
-        },
-        "body a[href=\"#:anchor\"]": {
-          "type": "interactive",
-          "selector": "body a[href^=\"#\"]",
-          "text": "",
-          "linkKind": "anchor",
-          "href": null,
-          "ariaExpanded": false,
-          "viewports": {
-            "desktop": true,
-            "mobile": true
-          }
-        },
-        "footer <nav aria-label=\"フッター\">": {
-          "type": "landmark",
-          "selector": "footer nav[aria-label=\"フッター\"]",
-          "text": "",
-          "linkKind": null,
-          "href": null,
-          "ariaExpanded": false,
-          "viewports": {
-            "desktop": true,
-            "mobile": true
-          }
-        },
-        "footer a[aria-label=\"GitHub\"][href=\"https://github.com/nabetama\"]": {
-          "type": "interactive",
-          "selector": "footer a[aria-label=\"GitHub\"][href=\"https://github.com/nabetama\"]",
-          "text": "",
-          "linkKind": "external",
-          "href": "https://github.com/nabetama",
-          "ariaExpanded": false,
-          "viewports": {
-            "desktop": true,
-            "mobile": true
-          }
-        },
-        "footer a[aria-label=\"RSS フィード\"][href=\"/feed.xml\"]": {
-          "type": "interactive",
-          "selector": "footer a[aria-label=\"RSS フィード\"][href=\"/feed.xml\"]",
-          "text": "",
-          "linkKind": "internal",
-          "href": "/feed.xml",
-          "ariaExpanded": false,
-          "viewports": {
-            "desktop": true,
-            "mobile": true
-          }
-        },
-        "footer a[aria-label=\"X (Twitter)\"][href=\"https://x.com/nabetama\"]": {
-          "type": "interactive",
-          "selector": "footer a[aria-label=\"X (Twitter)\"][href=\"https://x.com/nabetama\"]",
-          "text": "",
-          "linkKind": "external",
-          "href": "https://x.com/nabetama",
-          "ariaExpanded": false,
-          "viewports": {
-            "desktop": true,
-            "mobile": true
-          }
-        },
-        "footer a[href=\"/\"] \"nabetama.com\"": {
-          "type": "interactive",
-          "selector": "footer a[href=\"/\"]",
-          "text": "nabetama.com",
-          "linkKind": "internal",
-          "href": "/",
-          "ariaExpanded": false,
-          "viewports": {
-            "desktop": true,
-            "mobile": true
-          }
-        },
-        "footer a[href=\"/about/\"] \"About me\"": {
-          "type": "interactive",
-          "selector": "footer a[href=\"/about/\"]",
-          "text": "About me",
-          "linkKind": "internal",
-          "href": "/about/",
-          "ariaExpanded": false,
-          "viewports": {
-            "desktop": true,
-            "mobile": true
-          }
-        },
-        "footer a[href=\"/posts/\"] \"Archive\"": {
-          "type": "interactive",
-          "selector": "footer a[href=\"/posts/\"]",
-          "text": "Archive",
           "linkKind": "internal",
           "href": "/posts/",
-          "ariaExpanded": false,
-          "viewports": {
-            "desktop": true,
-            "mobile": true
-          }
-        },
-        "footer a[href=\"/tags/\"] \"Tags\"": {
-          "type": "interactive",
-          "selector": "footer a[href=\"/tags/\"]",
-          "text": "Tags",
-          "linkKind": "internal",
-          "href": "/tags/",
-          "ariaExpanded": false,
-          "viewports": {
-            "desktop": true,
-            "mobile": true
-          }
-        },
-        "header <nav aria-label=\"メイン (スマホ)\">": {
-          "type": "landmark",
-          "selector": "header nav[aria-label=\"メイン (スマホ)\"]",
-          "text": "",
-          "linkKind": null,
-          "href": null,
-          "ariaExpanded": false,
-          "viewports": {
-            "desktop": false,
-            "mobile": false
-          }
-        },
-        "header <nav aria-label=\"メイン\">": {
-          "type": "landmark",
-          "selector": "header nav[aria-label=\"メイン\"]",
-          "text": "",
-          "linkKind": null,
-          "href": null,
-          "ariaExpanded": false,
-          "viewports": {
-            "desktop": true,
-            "mobile": false
-          }
-        },
-        "header a[href=\"/\"] \"nabetama.com\"": {
-          "type": "interactive",
-          "selector": "header a[href=\"/\"]",
-          "text": "nabetama.com",
-          "linkKind": "internal",
-          "href": "/",
-          "ariaExpanded": false,
-          "viewports": {
-            "desktop": true,
-            "mobile": true
-          }
-        },
-        "header a[href=\"/about/\"] \"About me\"": {
-          "type": "interactive",
-          "selector": "header a[href=\"/about/\"]",
-          "text": "About me",
-          "linkKind": "internal",
-          "href": "/about/",
-          "ariaExpanded": false,
-          "viewports": {
-            "desktop": true,
-            "mobile": false
-          }
-        },
-        "header a[href=\"/posts/\"] \"Archive\"": {
-          "type": "interactive",
-          "selector": "header a[href=\"/posts/\"]",
-          "text": "Archive",
-          "linkKind": "internal",
-          "href": "/posts/",
-          "ariaExpanded": false,
-          "viewports": {
-            "desktop": true,
-            "mobile": false
-          }
-        },
-        "header a[href=\"/tags/\"] \"Tags\"": {
-          "type": "interactive",
-          "selector": "header a[href=\"/tags/\"]",
-          "text": "Tags",
-          "linkKind": "internal",
-          "href": "/tags/",
-          "ariaExpanded": false,
-          "viewports": {
-            "desktop": true,
-            "mobile": false
-          }
-        },
-        "header button#menu-toggle[aria-label=\"メニュー\"]": {
-          "type": "interactive",
-          "selector": "header button#menu-toggle[aria-label=\"メニュー\"]",
-          "text": "",
-          "linkKind": null,
-          "href": null,
-          "ariaExpanded": true,
-          "viewports": {
-            "desktop": false,
-            "mobile": true
-          }
-        },
-        "header button#theme-toggle[aria-label=\"ダークモード\"]": {
-          "type": "interactive",
-          "selector": "header button#theme-toggle[aria-label=\"ダークモード\"]",
-          "text": "",
-          "linkKind": null,
-          "href": null,
-          "ariaExpanded": false,
-          "viewports": {
-            "desktop": true,
-            "mobile": true
-          }
-        },
-        "header nav#mobile-menu": {
-          "type": "structure",
-          "selector": "#mobile-menu",
-          "text": "",
-          "linkKind": null,
-          "href": null,
-          "ariaExpanded": false,
-          "viewports": {
-            "desktop": false,
-            "mobile": false
-          }
-        },
-        "main <h1>": {
-          "type": "landmark",
-          "selector": "main h1",
-          "text": "",
-          "linkKind": null,
-          "href": null,
-          "ariaExpanded": false,
-          "viewports": {
-            "desktop": true,
-            "mobile": true
-          }
-        },
-        "main <header>": {
-          "type": "landmark",
-          "selector": "main header",
-          "text": "",
-          "linkKind": null,
-          "href": null,
-          "ariaExpanded": false,
-          "viewports": {
-            "desktop": true,
-            "mobile": true
-          }
-        },
-        "main <nav aria-label=\"パンくずリスト\">": {
-          "type": "landmark",
-          "selector": "main nav[aria-label=\"パンくずリスト\"]",
-          "text": "",
-          "linkKind": null,
-          "href": null,
-          "ariaExpanded": false,
-          "viewports": {
-            "desktop": true,
-            "mobile": true
-          }
-        },
-        "main a[href=\"/\"] \"Home\"": {
-          "type": "interactive",
-          "selector": "main a[href=\"/\"]",
-          "text": "Home",
-          "linkKind": "internal",
-          "href": "/",
           "ariaExpanded": false,
           "viewports": {
             "desktop": true,
@@ -1495,6 +1249,8 @@
         },
         "main a[href=\"/tags/:tag/\"]": {
           "type": "interactive",
+          "region": "main",
+          "tag": "a",
           "selector": "main a[href^=\"/tags/\"]",
           "text": "",
           "linkKind": "dynamic",
@@ -1505,192 +1261,12 @@
             "mobile": true
           }
         },
-        "main main#main": {
-          "type": "structure",
-          "selector": "#main",
-          "text": "",
-          "linkKind": null,
-          "href": null,
-          "ariaExpanded": false,
-          "viewports": {
-            "desktop": true,
-            "mobile": true
-          }
-        }
-      }
-    },
-    "src/pages/[page].astro": {
-      "file": "src/pages/[page].astro",
-      "route": "/[page]/",
-      "kind": "page",
-      "status": 200,
-      "head": [
-        "link[rel=\"alternate\"]",
-        "link[rel=\"apple-touch-icon\"]",
-        "link[rel=\"canonical\"]",
-        "link[rel=\"icon\"]",
-        "link[rel=\"manifest\"]",
-        "link[rel=\"sitemap\"]",
-        "meta[name=\"author\"]",
-        "meta[name=\"color-scheme\"]",
-        "meta[name=\"description\"]",
-        "meta[name=\"theme-color\"]",
-        "meta[name=\"twitter:card\"]",
-        "meta[name=\"twitter:creator\"]",
-        "meta[name=\"twitter:description\"]",
-        "meta[name=\"twitter:image\"]",
-        "meta[name=\"twitter:image:alt\"]",
-        "meta[name=\"twitter:site\"]",
-        "meta[name=\"twitter:title\"]",
-        "meta[name=\"viewport\"]",
-        "meta[property=\"og:description\"]",
-        "meta[property=\"og:image\"]",
-        "meta[property=\"og:image:alt\"]",
-        "meta[property=\"og:image:height\"]",
-        "meta[property=\"og:image:width\"]",
-        "meta[property=\"og:locale\"]",
-        "meta[property=\"og:site_name\"]",
-        "meta[property=\"og:title\"]",
-        "meta[property=\"og:type\"]",
-        "meta[property=\"og:url\"]"
-      ],
-      "elements": {
-        "body <footer>": {
-          "type": "landmark",
-          "selector": "footer",
-          "text": "",
-          "linkKind": null,
-          "href": null,
-          "ariaExpanded": false,
-          "viewports": {
-            "desktop": true,
-            "mobile": true
-          }
-        },
-        "body <header>": {
-          "type": "landmark",
-          "selector": "header",
-          "text": "",
-          "linkKind": null,
-          "href": null,
-          "ariaExpanded": false,
-          "viewports": {
-            "desktop": true,
-            "mobile": true
-          }
-        },
-        "body <main>": {
-          "type": "landmark",
-          "selector": "main",
-          "text": "",
-          "linkKind": null,
-          "href": null,
-          "ariaExpanded": false,
-          "viewports": {
-            "desktop": true,
-            "mobile": true
-          }
-        },
-        "body a[href=\"#:anchor\"]": {
+        "main a[href=\"/tags/\"] \"すべてのタグ\"": {
           "type": "interactive",
-          "selector": "body a[href^=\"#\"]",
-          "text": "",
-          "linkKind": "anchor",
-          "href": null,
-          "ariaExpanded": false,
-          "viewports": {
-            "desktop": true,
-            "mobile": true
-          }
-        },
-        "footer <nav aria-label=\"フッター\">": {
-          "type": "landmark",
-          "selector": "footer nav[aria-label=\"フッター\"]",
-          "text": "",
-          "linkKind": null,
-          "href": null,
-          "ariaExpanded": false,
-          "viewports": {
-            "desktop": true,
-            "mobile": true
-          }
-        },
-        "footer a[aria-label=\"GitHub\"][href=\"https://github.com/nabetama\"]": {
-          "type": "interactive",
-          "selector": "footer a[aria-label=\"GitHub\"][href=\"https://github.com/nabetama\"]",
-          "text": "",
-          "linkKind": "external",
-          "href": "https://github.com/nabetama",
-          "ariaExpanded": false,
-          "viewports": {
-            "desktop": true,
-            "mobile": true
-          }
-        },
-        "footer a[aria-label=\"RSS フィード\"][href=\"/feed.xml\"]": {
-          "type": "interactive",
-          "selector": "footer a[aria-label=\"RSS フィード\"][href=\"/feed.xml\"]",
-          "text": "",
-          "linkKind": "internal",
-          "href": "/feed.xml",
-          "ariaExpanded": false,
-          "viewports": {
-            "desktop": true,
-            "mobile": true
-          }
-        },
-        "footer a[aria-label=\"X (Twitter)\"][href=\"https://x.com/nabetama\"]": {
-          "type": "interactive",
-          "selector": "footer a[aria-label=\"X (Twitter)\"][href=\"https://x.com/nabetama\"]",
-          "text": "",
-          "linkKind": "external",
-          "href": "https://x.com/nabetama",
-          "ariaExpanded": false,
-          "viewports": {
-            "desktop": true,
-            "mobile": true
-          }
-        },
-        "footer a[href=\"/\"] \"nabetama.com\"": {
-          "type": "interactive",
-          "selector": "footer a[href=\"/\"]",
-          "text": "nabetama.com",
-          "linkKind": "internal",
-          "href": "/",
-          "ariaExpanded": false,
-          "viewports": {
-            "desktop": true,
-            "mobile": true
-          }
-        },
-        "footer a[href=\"/about/\"] \"About me\"": {
-          "type": "interactive",
-          "selector": "footer a[href=\"/about/\"]",
-          "text": "About me",
-          "linkKind": "internal",
-          "href": "/about/",
-          "ariaExpanded": false,
-          "viewports": {
-            "desktop": true,
-            "mobile": true
-          }
-        },
-        "footer a[href=\"/posts/\"] \"Archive\"": {
-          "type": "interactive",
-          "selector": "footer a[href=\"/posts/\"]",
-          "text": "Archive",
-          "linkKind": "internal",
-          "href": "/posts/",
-          "ariaExpanded": false,
-          "viewports": {
-            "desktop": true,
-            "mobile": true
-          }
-        },
-        "footer a[href=\"/tags/\"] \"Tags\"": {
-          "type": "interactive",
-          "selector": "footer a[href=\"/tags/\"]",
-          "text": "Tags",
+          "region": "main",
+          "tag": "a",
+          "selector": "main a[href=\"/tags/\"]",
+          "text": "すべてのタグ",
           "linkKind": "internal",
           "href": "/tags/",
           "ariaExpanded": false,
@@ -1699,224 +1275,10 @@
             "mobile": true
           }
         },
-        "header <nav aria-label=\"メイン (スマホ)\">": {
-          "type": "landmark",
-          "selector": "header nav[aria-label=\"メイン (スマホ)\"]",
-          "text": "",
-          "linkKind": null,
-          "href": null,
-          "ariaExpanded": false,
-          "viewports": {
-            "desktop": false,
-            "mobile": false
-          }
-        },
-        "header <nav aria-label=\"メイン\">": {
-          "type": "landmark",
-          "selector": "header nav[aria-label=\"メイン\"]",
-          "text": "",
-          "linkKind": null,
-          "href": null,
-          "ariaExpanded": false,
-          "viewports": {
-            "desktop": true,
-            "mobile": false
-          }
-        },
-        "header a[href=\"/\"] \"nabetama.com\"": {
-          "type": "interactive",
-          "selector": "header a[href=\"/\"]",
-          "text": "nabetama.com",
-          "linkKind": "internal",
-          "href": "/",
-          "ariaExpanded": false,
-          "viewports": {
-            "desktop": true,
-            "mobile": true
-          }
-        },
-        "header a[href=\"/about/\"] \"About me\"": {
-          "type": "interactive",
-          "selector": "header a[href=\"/about/\"]",
-          "text": "About me",
-          "linkKind": "internal",
-          "href": "/about/",
-          "ariaExpanded": false,
-          "viewports": {
-            "desktop": true,
-            "mobile": false
-          }
-        },
-        "header a[href=\"/posts/\"] \"Archive\"": {
-          "type": "interactive",
-          "selector": "header a[href=\"/posts/\"]",
-          "text": "Archive",
-          "linkKind": "internal",
-          "href": "/posts/",
-          "ariaExpanded": false,
-          "viewports": {
-            "desktop": true,
-            "mobile": false
-          }
-        },
-        "header a[href=\"/tags/\"] \"Tags\"": {
-          "type": "interactive",
-          "selector": "header a[href=\"/tags/\"]",
-          "text": "Tags",
-          "linkKind": "internal",
-          "href": "/tags/",
-          "ariaExpanded": false,
-          "viewports": {
-            "desktop": true,
-            "mobile": false
-          }
-        },
-        "header button#menu-toggle[aria-label=\"メニュー\"]": {
-          "type": "interactive",
-          "selector": "header button#menu-toggle[aria-label=\"メニュー\"]",
-          "text": "",
-          "linkKind": null,
-          "href": null,
-          "ariaExpanded": true,
-          "viewports": {
-            "desktop": false,
-            "mobile": true
-          }
-        },
-        "header button#theme-toggle[aria-label=\"ダークモード\"]": {
-          "type": "interactive",
-          "selector": "header button#theme-toggle[aria-label=\"ダークモード\"]",
-          "text": "",
-          "linkKind": null,
-          "href": null,
-          "ariaExpanded": false,
-          "viewports": {
-            "desktop": true,
-            "mobile": true
-          }
-        },
-        "header nav#mobile-menu": {
-          "type": "structure",
-          "selector": "#mobile-menu",
-          "text": "",
-          "linkKind": null,
-          "href": null,
-          "ariaExpanded": false,
-          "viewports": {
-            "desktop": false,
-            "mobile": false
-          }
-        },
-        "main <article>": {
-          "type": "landmark",
-          "selector": "main article",
-          "text": "",
-          "linkKind": null,
-          "href": null,
-          "ariaExpanded": false,
-          "viewports": {
-            "desktop": true,
-            "mobile": true
-          }
-        },
-        "main <h1>": {
-          "type": "landmark",
-          "selector": "main h1",
-          "text": "",
-          "linkKind": null,
-          "href": null,
-          "ariaExpanded": false,
-          "viewports": {
-            "desktop": true,
-            "mobile": true
-          }
-        },
-        "main <header>": {
-          "type": "landmark",
-          "selector": "main header",
-          "text": "",
-          "linkKind": null,
-          "href": null,
-          "ariaExpanded": false,
-          "viewports": {
-            "desktop": true,
-            "mobile": true
-          }
-        },
-        "main <nav aria-label=\"パンくずリスト\">": {
-          "type": "landmark",
-          "selector": "main nav[aria-label=\"パンくずリスト\"]",
-          "text": "",
-          "linkKind": null,
-          "href": null,
-          "ariaExpanded": false,
-          "viewports": {
-            "desktop": true,
-            "mobile": true
-          }
-        },
-        "main <nav aria-label=\"年で移動\">": {
-          "type": "landmark",
-          "selector": "main nav[aria-label=\"年で移動\"]",
-          "text": "",
-          "linkKind": null,
-          "href": null,
-          "ariaExpanded": false,
-          "viewports": {
-            "desktop": true,
-            "mobile": true
-          }
-        },
-        "main a[href=\"/\"] \"Home\"": {
-          "type": "interactive",
-          "selector": "main a[href=\"/\"]",
-          "text": "Home",
-          "linkKind": "internal",
-          "href": "/",
-          "ariaExpanded": false,
-          "viewports": {
-            "desktop": true,
-            "mobile": true
-          }
-        },
-        "main a[href=\"/posts/:slug/\"]": {
-          "type": "interactive",
-          "selector": "main a[href^=\"/posts/\"]",
-          "text": "",
-          "linkKind": "dynamic",
-          "href": null,
-          "ariaExpanded": false,
-          "viewports": {
-            "desktop": true,
-            "mobile": true
-          }
-        },
-        "main a[href=\"/tags/:tag/\"]": {
-          "type": "interactive",
-          "selector": "main a[href^=\"/tags/\"]",
-          "text": "",
-          "linkKind": "dynamic",
-          "href": null,
-          "ariaExpanded": false,
-          "viewports": {
-            "desktop": true,
-            "mobile": true
-          }
-        },
-        "main a[href=\"#:anchor\"]": {
-          "type": "interactive",
-          "selector": "main a[href^=\"#\"]",
-          "text": "",
-          "linkKind": "anchor",
-          "href": null,
-          "ariaExpanded": false,
-          "viewports": {
-            "desktop": true,
-            "mobile": true
-          }
-        },
         "main main#main": {
           "type": "structure",
+          "region": "main",
+          "tag": "main",
           "selector": "#main",
           "text": "",
           "linkKind": null,
@@ -1932,6 +1294,7 @@
     "src/pages/og/posts/[slug].png.ts": {
       "file": "src/pages/og/posts/[slug].png.ts",
       "route": "/og/posts/[slug].png",
+      "path": "/og/posts/e2e-newer.png",
       "kind": "endpoint",
       "status": 200,
       "head": [],
@@ -1940,6 +1303,7 @@
     "src/pages/posts/[...slug].astro": {
       "file": "src/pages/posts/[...slug].astro",
       "route": "/posts/[...slug]/",
+      "path": "/posts/e2e-catalog/",
       "kind": "page",
       "status": 200,
       "head": [
@@ -1968,8 +1332,6 @@
         "meta[property=\"og:description\"]",
         "meta[property=\"og:image\"]",
         "meta[property=\"og:image:alt\"]",
-        "meta[property=\"og:image:height\"]",
-        "meta[property=\"og:image:width\"]",
         "meta[property=\"og:locale\"]",
         "meta[property=\"og:site_name\"]",
         "meta[property=\"og:title\"]",
@@ -1979,6 +1341,8 @@
       "elements": {
         "aside <nav aria-label=\"目次\">": {
           "type": "landmark",
+          "region": "aside",
+          "tag": "nav",
           "selector": "aside nav[aria-label=\"目次\"]",
           "text": "",
           "linkKind": null,
@@ -1991,6 +1355,8 @@
         },
         "aside a[href=\"#:anchor\"]": {
           "type": "interactive",
+          "region": "aside",
+          "tag": "a",
           "selector": "aside a[href^=\"#\"]",
           "text": "",
           "linkKind": "anchor",
@@ -2003,6 +1369,8 @@
         },
         "body <aside>": {
           "type": "landmark",
+          "region": "body",
+          "tag": "aside",
           "selector": "aside",
           "text": "",
           "linkKind": null,
@@ -2015,6 +1383,8 @@
         },
         "body <footer>": {
           "type": "landmark",
+          "region": "body",
+          "tag": "footer",
           "selector": "footer",
           "text": "",
           "linkKind": null,
@@ -2027,6 +1397,8 @@
         },
         "body <header>": {
           "type": "landmark",
+          "region": "body",
+          "tag": "header",
           "selector": "header",
           "text": "",
           "linkKind": null,
@@ -2039,6 +1411,8 @@
         },
         "body <main>": {
           "type": "landmark",
+          "region": "body",
+          "tag": "main",
           "selector": "main",
           "text": "",
           "linkKind": null,
@@ -2051,6 +1425,8 @@
         },
         "body a[href=\"#:anchor\"]": {
           "type": "interactive",
+          "region": "body",
+          "tag": "a",
           "selector": "body a[href^=\"#\"]",
           "text": "",
           "linkKind": "anchor",
@@ -2063,6 +1439,8 @@
         },
         "footer <nav aria-label=\"フッター\">": {
           "type": "landmark",
+          "region": "footer",
+          "tag": "nav",
           "selector": "footer nav[aria-label=\"フッター\"]",
           "text": "",
           "linkKind": null,
@@ -2075,6 +1453,8 @@
         },
         "footer a[aria-label=\"GitHub\"][href=\"https://github.com/nabetama\"]": {
           "type": "interactive",
+          "region": "footer",
+          "tag": "a",
           "selector": "footer a[aria-label=\"GitHub\"][href=\"https://github.com/nabetama\"]",
           "text": "",
           "linkKind": "external",
@@ -2087,6 +1467,8 @@
         },
         "footer a[aria-label=\"RSS フィード\"][href=\"/feed.xml\"]": {
           "type": "interactive",
+          "region": "footer",
+          "tag": "a",
           "selector": "footer a[aria-label=\"RSS フィード\"][href=\"/feed.xml\"]",
           "text": "",
           "linkKind": "internal",
@@ -2099,6 +1481,8 @@
         },
         "footer a[aria-label=\"X (Twitter)\"][href=\"https://x.com/nabetama\"]": {
           "type": "interactive",
+          "region": "footer",
+          "tag": "a",
           "selector": "footer a[aria-label=\"X (Twitter)\"][href=\"https://x.com/nabetama\"]",
           "text": "",
           "linkKind": "external",
@@ -2111,6 +1495,8 @@
         },
         "footer a[href=\"/\"] \"nabetama.com\"": {
           "type": "interactive",
+          "region": "footer",
+          "tag": "a",
           "selector": "footer a[href=\"/\"]",
           "text": "nabetama.com",
           "linkKind": "internal",
@@ -2123,6 +1509,8 @@
         },
         "footer a[href=\"/about/\"] \"About me\"": {
           "type": "interactive",
+          "region": "footer",
+          "tag": "a",
           "selector": "footer a[href=\"/about/\"]",
           "text": "About me",
           "linkKind": "internal",
@@ -2135,6 +1523,8 @@
         },
         "footer a[href=\"/posts/\"] \"Archive\"": {
           "type": "interactive",
+          "region": "footer",
+          "tag": "a",
           "selector": "footer a[href=\"/posts/\"]",
           "text": "Archive",
           "linkKind": "internal",
@@ -2147,6 +1537,8 @@
         },
         "footer a[href=\"/tags/\"] \"Tags\"": {
           "type": "interactive",
+          "region": "footer",
+          "tag": "a",
           "selector": "footer a[href=\"/tags/\"]",
           "text": "Tags",
           "linkKind": "internal",
@@ -2159,6 +1551,8 @@
         },
         "header <nav aria-label=\"メイン (スマホ)\">": {
           "type": "landmark",
+          "region": "header",
+          "tag": "nav",
           "selector": "header nav[aria-label=\"メイン (スマホ)\"]",
           "text": "",
           "linkKind": null,
@@ -2171,6 +1565,8 @@
         },
         "header <nav aria-label=\"メイン\">": {
           "type": "landmark",
+          "region": "header",
+          "tag": "nav",
           "selector": "header nav[aria-label=\"メイン\"]",
           "text": "",
           "linkKind": null,
@@ -2183,6 +1579,8 @@
         },
         "header a[href=\"/\"] \"nabetama.com\"": {
           "type": "interactive",
+          "region": "header",
+          "tag": "a",
           "selector": "header a[href=\"/\"]",
           "text": "nabetama.com",
           "linkKind": "internal",
@@ -2195,6 +1593,8 @@
         },
         "header a[href=\"/about/\"] \"About me\"": {
           "type": "interactive",
+          "region": "header",
+          "tag": "a",
           "selector": "header a[href=\"/about/\"]",
           "text": "About me",
           "linkKind": "internal",
@@ -2207,6 +1607,8 @@
         },
         "header a[href=\"/posts/\"] \"Archive\"": {
           "type": "interactive",
+          "region": "header",
+          "tag": "a",
           "selector": "header a[href=\"/posts/\"]",
           "text": "Archive",
           "linkKind": "internal",
@@ -2219,6 +1621,8 @@
         },
         "header a[href=\"/tags/\"] \"Tags\"": {
           "type": "interactive",
+          "region": "header",
+          "tag": "a",
           "selector": "header a[href=\"/tags/\"]",
           "text": "Tags",
           "linkKind": "internal",
@@ -2231,6 +1635,8 @@
         },
         "header button#menu-toggle[aria-label=\"メニュー\"]": {
           "type": "interactive",
+          "region": "header",
+          "tag": "button",
           "selector": "header button#menu-toggle[aria-label=\"メニュー\"]",
           "text": "",
           "linkKind": null,
@@ -2243,6 +1649,8 @@
         },
         "header button#theme-toggle[aria-label=\"ダークモード\"]": {
           "type": "interactive",
+          "region": "header",
+          "tag": "button",
           "selector": "header button#theme-toggle[aria-label=\"ダークモード\"]",
           "text": "",
           "linkKind": null,
@@ -2255,6 +1663,8 @@
         },
         "header nav#mobile-menu": {
           "type": "structure",
+          "region": "header",
+          "tag": "nav",
           "selector": "#mobile-menu",
           "text": "",
           "linkKind": null,
@@ -2267,6 +1677,8 @@
         },
         "main <article>": {
           "type": "landmark",
+          "region": "main",
+          "tag": "article",
           "selector": "main article",
           "text": "",
           "linkKind": null,
@@ -2279,6 +1691,8 @@
         },
         "main <footer>": {
           "type": "landmark",
+          "region": "main",
+          "tag": "footer",
           "selector": "main footer",
           "text": "",
           "linkKind": null,
@@ -2291,6 +1705,8 @@
         },
         "main <h1>": {
           "type": "landmark",
+          "region": "main",
+          "tag": "h1",
           "selector": "main h1",
           "text": "",
           "linkKind": null,
@@ -2303,6 +1719,8 @@
         },
         "main <header>": {
           "type": "landmark",
+          "region": "main",
+          "tag": "header",
           "selector": "main header",
           "text": "",
           "linkKind": null,
@@ -2315,6 +1733,8 @@
         },
         "main <nav aria-label=\"パンくずリスト\">": {
           "type": "landmark",
+          "region": "main",
+          "tag": "nav",
           "selector": "main nav[aria-label=\"パンくずリスト\"]",
           "text": "",
           "linkKind": null,
@@ -2327,6 +1747,8 @@
         },
         "main <nav aria-label=\"前後の記事\">": {
           "type": "landmark",
+          "region": "main",
+          "tag": "nav",
           "selector": "main nav[aria-label=\"前後の記事\"]",
           "text": "",
           "linkKind": null,
@@ -2339,6 +1761,8 @@
         },
         "main <nav aria-label=\"目次 (スマホ)\">": {
           "type": "landmark",
+          "region": "main",
+          "tag": "nav",
           "selector": "main nav[aria-label=\"目次 (スマホ)\"]",
           "text": "",
           "linkKind": null,
@@ -2351,6 +1775,8 @@
         },
         "main a[href=\"/\"] \"Home\"": {
           "type": "interactive",
+          "region": "main",
+          "tag": "a",
           "selector": "main a[href=\"/\"]",
           "text": "Home",
           "linkKind": "internal",
@@ -2363,6 +1789,8 @@
         },
         "main a[href=\"/posts/:slug/\"]": {
           "type": "interactive",
+          "region": "main",
+          "tag": "a",
           "selector": "main a[href^=\"/posts/\"]",
           "text": "",
           "linkKind": "dynamic",
@@ -2375,6 +1803,8 @@
         },
         "main a[href=\"/posts/\"] \"Archive\"": {
           "type": "interactive",
+          "region": "main",
+          "tag": "a",
           "selector": "main a[href=\"/posts/\"]",
           "text": "Archive",
           "linkKind": "internal",
@@ -2387,6 +1817,8 @@
         },
         "main a[href=\"/posts/\"] \"すべての記事を見る\"": {
           "type": "interactive",
+          "region": "main",
+          "tag": "a",
           "selector": "main a[href=\"/posts/\"]",
           "text": "すべての記事を見る",
           "linkKind": "internal",
@@ -2399,6 +1831,8 @@
         },
         "main a[href=\"/tags/:tag/\"]": {
           "type": "interactive",
+          "region": "main",
+          "tag": "a",
           "selector": "main a[href^=\"/tags/\"]",
           "text": "",
           "linkKind": "dynamic",
@@ -2411,6 +1845,8 @@
         },
         "main a[href=\"#:anchor\"]": {
           "type": "interactive",
+          "region": "main",
+          "tag": "a",
           "selector": "main a[href^=\"#\"]",
           "text": "",
           "linkKind": "anchor",
@@ -2423,6 +1859,8 @@
         },
         "main a[href=\"#\"] \"ページトップへ\"": {
           "type": "interactive",
+          "region": "main",
+          "tag": "a",
           "selector": "main a[href=\"#\"]",
           "text": "ページトップへ",
           "linkKind": "anchor-top",
@@ -2435,10 +1873,12 @@
         },
         "main a[href=\"https://b.hatena.ne.jp/entry/s/nabetama.com:page\"] \"B!はてなブックマーク\"": {
           "type": "interactive",
+          "region": "main",
+          "tag": "a",
           "selector": "main a[href^=\"https://b.hatena.ne.jp/entry/s/nabetama.com\"]",
           "text": "B!はてなブックマーク",
           "linkKind": "share",
-          "href": "https://b.hatena.ne.jp/entry/s/nabetama.com/posts/2017-01-16/",
+          "href": "https://b.hatena.ne.jp/entry/s/nabetama.com/posts/e2e-catalog/",
           "ariaExpanded": false,
           "viewports": {
             "desktop": true,
@@ -2447,10 +1887,12 @@
         },
         "main a[href=\"https://x.com/intent/post:page\"] \"ポスト\"": {
           "type": "interactive",
+          "region": "main",
+          "tag": "a",
           "selector": "main a[href^=\"https://x.com/intent/post\"]",
           "text": "ポスト",
           "linkKind": "share",
-          "href": "https://x.com/intent/post?text=%E6%98%A8%E6%97%A5%E3%81%AE%E3%83%A9%E3%83%B3%E3%83%8B%E3%83%B3%E3%82%B0&url=https%3A%2F%2Fnabetama.com%2Fposts%2F2017-01-16%2F",
+          "href": "https://x.com/intent/post?text=E2E+%E3%82%AB%E3%82%BF%E3%83%AD%E3%82%B0%E8%A8%98%E4%BA%8B&url=https%3A%2F%2Fnabetama.com%2Fposts%2Fe2e-catalog%2F",
           "ariaExpanded": false,
           "viewports": {
             "desktop": true,
@@ -2459,6 +1901,8 @@
         },
         "main button \"URL をコピー\"": {
           "type": "interactive",
+          "region": "main",
+          "tag": "button",
           "selector": "main button",
           "text": "URL をコピー",
           "linkKind": null,
@@ -2471,6 +1915,8 @@
         },
         "main button#mobile-toc-toggle[aria-label=\"目次\"]": {
           "type": "interactive",
+          "region": "main",
+          "tag": "button",
           "selector": "main button#mobile-toc-toggle[aria-label=\"目次\"]",
           "text": "",
           "linkKind": null,
@@ -2483,6 +1929,8 @@
         },
         "main div#mobile-toc-bar": {
           "type": "structure",
+          "region": "main",
+          "tag": "div",
           "selector": "#mobile-toc-bar",
           "text": "",
           "linkKind": null,
@@ -2495,6 +1943,8 @@
         },
         "main div#mobile-toc-dropdown": {
           "type": "structure",
+          "region": "main",
+          "tag": "div",
           "selector": "#mobile-toc-dropdown",
           "text": "",
           "linkKind": null,
@@ -2507,6 +1957,8 @@
         },
         "main main#main": {
           "type": "structure",
+          "region": "main",
+          "tag": "main",
           "selector": "#main",
           "text": "",
           "linkKind": null,
@@ -2519,9 +1971,10 @@
         }
       }
     },
-    "src/pages/tags/[tag].astro": {
-      "file": "src/pages/tags/[tag].astro",
-      "route": "/tags/[tag]/",
+    "src/pages/posts/index.astro": {
+      "file": "src/pages/posts/index.astro",
+      "route": "/posts/",
+      "path": "/posts/",
       "kind": "page",
       "status": 200,
       "head": [
@@ -2534,7 +1987,6 @@
         "meta[name=\"author\"]",
         "meta[name=\"color-scheme\"]",
         "meta[name=\"description\"]",
-        "meta[name=\"robots\"]",
         "meta[name=\"theme-color\"]",
         "meta[name=\"twitter:card\"]",
         "meta[name=\"twitter:creator\"]",
@@ -2558,6 +2010,8 @@
       "elements": {
         "body <footer>": {
           "type": "landmark",
+          "region": "body",
+          "tag": "footer",
           "selector": "footer",
           "text": "",
           "linkKind": null,
@@ -2570,6 +2024,8 @@
         },
         "body <header>": {
           "type": "landmark",
+          "region": "body",
+          "tag": "header",
           "selector": "header",
           "text": "",
           "linkKind": null,
@@ -2582,6 +2038,8 @@
         },
         "body <main>": {
           "type": "landmark",
+          "region": "body",
+          "tag": "main",
           "selector": "main",
           "text": "",
           "linkKind": null,
@@ -2594,6 +2052,8 @@
         },
         "body a[href=\"#:anchor\"]": {
           "type": "interactive",
+          "region": "body",
+          "tag": "a",
           "selector": "body a[href^=\"#\"]",
           "text": "",
           "linkKind": "anchor",
@@ -2606,6 +2066,8 @@
         },
         "footer <nav aria-label=\"フッター\">": {
           "type": "landmark",
+          "region": "footer",
+          "tag": "nav",
           "selector": "footer nav[aria-label=\"フッター\"]",
           "text": "",
           "linkKind": null,
@@ -2618,6 +2080,8 @@
         },
         "footer a[aria-label=\"GitHub\"][href=\"https://github.com/nabetama\"]": {
           "type": "interactive",
+          "region": "footer",
+          "tag": "a",
           "selector": "footer a[aria-label=\"GitHub\"][href=\"https://github.com/nabetama\"]",
           "text": "",
           "linkKind": "external",
@@ -2630,6 +2094,8 @@
         },
         "footer a[aria-label=\"RSS フィード\"][href=\"/feed.xml\"]": {
           "type": "interactive",
+          "region": "footer",
+          "tag": "a",
           "selector": "footer a[aria-label=\"RSS フィード\"][href=\"/feed.xml\"]",
           "text": "",
           "linkKind": "internal",
@@ -2642,6 +2108,8 @@
         },
         "footer a[aria-label=\"X (Twitter)\"][href=\"https://x.com/nabetama\"]": {
           "type": "interactive",
+          "region": "footer",
+          "tag": "a",
           "selector": "footer a[aria-label=\"X (Twitter)\"][href=\"https://x.com/nabetama\"]",
           "text": "",
           "linkKind": "external",
@@ -2654,6 +2122,8 @@
         },
         "footer a[href=\"/\"] \"nabetama.com\"": {
           "type": "interactive",
+          "region": "footer",
+          "tag": "a",
           "selector": "footer a[href=\"/\"]",
           "text": "nabetama.com",
           "linkKind": "internal",
@@ -2666,6 +2136,8 @@
         },
         "footer a[href=\"/about/\"] \"About me\"": {
           "type": "interactive",
+          "region": "footer",
+          "tag": "a",
           "selector": "footer a[href=\"/about/\"]",
           "text": "About me",
           "linkKind": "internal",
@@ -2678,6 +2150,8 @@
         },
         "footer a[href=\"/posts/\"] \"Archive\"": {
           "type": "interactive",
+          "region": "footer",
+          "tag": "a",
           "selector": "footer a[href=\"/posts/\"]",
           "text": "Archive",
           "linkKind": "internal",
@@ -2690,6 +2164,8 @@
         },
         "footer a[href=\"/tags/\"] \"Tags\"": {
           "type": "interactive",
+          "region": "footer",
+          "tag": "a",
           "selector": "footer a[href=\"/tags/\"]",
           "text": "Tags",
           "linkKind": "internal",
@@ -2702,6 +2178,8 @@
         },
         "header <nav aria-label=\"メイン (スマホ)\">": {
           "type": "landmark",
+          "region": "header",
+          "tag": "nav",
           "selector": "header nav[aria-label=\"メイン (スマホ)\"]",
           "text": "",
           "linkKind": null,
@@ -2714,6 +2192,8 @@
         },
         "header <nav aria-label=\"メイン\">": {
           "type": "landmark",
+          "region": "header",
+          "tag": "nav",
           "selector": "header nav[aria-label=\"メイン\"]",
           "text": "",
           "linkKind": null,
@@ -2726,6 +2206,8 @@
         },
         "header a[href=\"/\"] \"nabetama.com\"": {
           "type": "interactive",
+          "region": "header",
+          "tag": "a",
           "selector": "header a[href=\"/\"]",
           "text": "nabetama.com",
           "linkKind": "internal",
@@ -2738,6 +2220,8 @@
         },
         "header a[href=\"/about/\"] \"About me\"": {
           "type": "interactive",
+          "region": "header",
+          "tag": "a",
           "selector": "header a[href=\"/about/\"]",
           "text": "About me",
           "linkKind": "internal",
@@ -2750,6 +2234,8 @@
         },
         "header a[href=\"/posts/\"] \"Archive\"": {
           "type": "interactive",
+          "region": "header",
+          "tag": "a",
           "selector": "header a[href=\"/posts/\"]",
           "text": "Archive",
           "linkKind": "internal",
@@ -2762,6 +2248,8 @@
         },
         "header a[href=\"/tags/\"] \"Tags\"": {
           "type": "interactive",
+          "region": "header",
+          "tag": "a",
           "selector": "header a[href=\"/tags/\"]",
           "text": "Tags",
           "linkKind": "internal",
@@ -2774,6 +2262,8 @@
         },
         "header button#menu-toggle[aria-label=\"メニュー\"]": {
           "type": "interactive",
+          "region": "header",
+          "tag": "button",
           "selector": "header button#menu-toggle[aria-label=\"メニュー\"]",
           "text": "",
           "linkKind": null,
@@ -2786,6 +2276,8 @@
         },
         "header button#theme-toggle[aria-label=\"ダークモード\"]": {
           "type": "interactive",
+          "region": "header",
+          "tag": "button",
           "selector": "header button#theme-toggle[aria-label=\"ダークモード\"]",
           "text": "",
           "linkKind": null,
@@ -2798,6 +2290,8 @@
         },
         "header nav#mobile-menu": {
           "type": "structure",
+          "region": "header",
+          "tag": "nav",
           "selector": "#mobile-menu",
           "text": "",
           "linkKind": null,
@@ -2810,6 +2304,8 @@
         },
         "main <article>": {
           "type": "landmark",
+          "region": "main",
+          "tag": "article",
           "selector": "main article",
           "text": "",
           "linkKind": null,
@@ -2822,6 +2318,8 @@
         },
         "main <h1>": {
           "type": "landmark",
+          "region": "main",
+          "tag": "h1",
           "selector": "main h1",
           "text": "",
           "linkKind": null,
@@ -2834,6 +2332,8 @@
         },
         "main <header>": {
           "type": "landmark",
+          "region": "main",
+          "tag": "header",
           "selector": "main header",
           "text": "",
           "linkKind": null,
@@ -2846,7 +2346,23 @@
         },
         "main <nav aria-label=\"パンくずリスト\">": {
           "type": "landmark",
+          "region": "main",
+          "tag": "nav",
           "selector": "main nav[aria-label=\"パンくずリスト\"]",
+          "text": "",
+          "linkKind": null,
+          "href": null,
+          "ariaExpanded": false,
+          "viewports": {
+            "desktop": true,
+            "mobile": true
+          }
+        },
+        "main <nav aria-label=\"年で移動\">": {
+          "type": "landmark",
+          "region": "main",
+          "tag": "nav",
+          "selector": "main nav[aria-label=\"年で移動\"]",
           "text": "",
           "linkKind": null,
           "href": null,
@@ -2858,6 +2374,8 @@
         },
         "main a[href=\"/\"] \"Home\"": {
           "type": "interactive",
+          "region": "main",
+          "tag": "a",
           "selector": "main a[href=\"/\"]",
           "text": "Home",
           "linkKind": "internal",
@@ -2870,6 +2388,453 @@
         },
         "main a[href=\"/posts/:slug/\"]": {
           "type": "interactive",
+          "region": "main",
+          "tag": "a",
+          "selector": "main a[href^=\"/posts/\"]",
+          "text": "",
+          "linkKind": "dynamic",
+          "href": null,
+          "ariaExpanded": false,
+          "viewports": {
+            "desktop": true,
+            "mobile": true
+          }
+        },
+        "main a[href=\"#:anchor\"]": {
+          "type": "interactive",
+          "region": "main",
+          "tag": "a",
+          "selector": "main a[href^=\"#\"]",
+          "text": "",
+          "linkKind": "anchor",
+          "href": null,
+          "ariaExpanded": false,
+          "viewports": {
+            "desktop": true,
+            "mobile": true
+          }
+        },
+        "main main#main": {
+          "type": "structure",
+          "region": "main",
+          "tag": "main",
+          "selector": "#main",
+          "text": "",
+          "linkKind": null,
+          "href": null,
+          "ariaExpanded": false,
+          "viewports": {
+            "desktop": true,
+            "mobile": true
+          }
+        }
+      }
+    },
+    "src/pages/tags/[tag].astro": {
+      "file": "src/pages/tags/[tag].astro",
+      "route": "/tags/[tag]/",
+      "path": "/tags/e2e-common/",
+      "kind": "page",
+      "status": 200,
+      "head": [
+        "link[rel=\"alternate\"]",
+        "link[rel=\"apple-touch-icon\"]",
+        "link[rel=\"canonical\"]",
+        "link[rel=\"icon\"]",
+        "link[rel=\"manifest\"]",
+        "link[rel=\"sitemap\"]",
+        "meta[name=\"author\"]",
+        "meta[name=\"color-scheme\"]",
+        "meta[name=\"description\"]",
+        "meta[name=\"theme-color\"]",
+        "meta[name=\"twitter:card\"]",
+        "meta[name=\"twitter:creator\"]",
+        "meta[name=\"twitter:description\"]",
+        "meta[name=\"twitter:image\"]",
+        "meta[name=\"twitter:image:alt\"]",
+        "meta[name=\"twitter:site\"]",
+        "meta[name=\"twitter:title\"]",
+        "meta[name=\"viewport\"]",
+        "meta[property=\"og:description\"]",
+        "meta[property=\"og:image\"]",
+        "meta[property=\"og:image:alt\"]",
+        "meta[property=\"og:image:height\"]",
+        "meta[property=\"og:image:width\"]",
+        "meta[property=\"og:locale\"]",
+        "meta[property=\"og:site_name\"]",
+        "meta[property=\"og:title\"]",
+        "meta[property=\"og:type\"]",
+        "meta[property=\"og:url\"]"
+      ],
+      "elements": {
+        "body <footer>": {
+          "type": "landmark",
+          "region": "body",
+          "tag": "footer",
+          "selector": "footer",
+          "text": "",
+          "linkKind": null,
+          "href": null,
+          "ariaExpanded": false,
+          "viewports": {
+            "desktop": true,
+            "mobile": true
+          }
+        },
+        "body <header>": {
+          "type": "landmark",
+          "region": "body",
+          "tag": "header",
+          "selector": "header",
+          "text": "",
+          "linkKind": null,
+          "href": null,
+          "ariaExpanded": false,
+          "viewports": {
+            "desktop": true,
+            "mobile": true
+          }
+        },
+        "body <main>": {
+          "type": "landmark",
+          "region": "body",
+          "tag": "main",
+          "selector": "main",
+          "text": "",
+          "linkKind": null,
+          "href": null,
+          "ariaExpanded": false,
+          "viewports": {
+            "desktop": true,
+            "mobile": true
+          }
+        },
+        "body a[href=\"#:anchor\"]": {
+          "type": "interactive",
+          "region": "body",
+          "tag": "a",
+          "selector": "body a[href^=\"#\"]",
+          "text": "",
+          "linkKind": "anchor",
+          "href": null,
+          "ariaExpanded": false,
+          "viewports": {
+            "desktop": true,
+            "mobile": true
+          }
+        },
+        "footer <nav aria-label=\"フッター\">": {
+          "type": "landmark",
+          "region": "footer",
+          "tag": "nav",
+          "selector": "footer nav[aria-label=\"フッター\"]",
+          "text": "",
+          "linkKind": null,
+          "href": null,
+          "ariaExpanded": false,
+          "viewports": {
+            "desktop": true,
+            "mobile": true
+          }
+        },
+        "footer a[aria-label=\"GitHub\"][href=\"https://github.com/nabetama\"]": {
+          "type": "interactive",
+          "region": "footer",
+          "tag": "a",
+          "selector": "footer a[aria-label=\"GitHub\"][href=\"https://github.com/nabetama\"]",
+          "text": "",
+          "linkKind": "external",
+          "href": "https://github.com/nabetama",
+          "ariaExpanded": false,
+          "viewports": {
+            "desktop": true,
+            "mobile": true
+          }
+        },
+        "footer a[aria-label=\"RSS フィード\"][href=\"/feed.xml\"]": {
+          "type": "interactive",
+          "region": "footer",
+          "tag": "a",
+          "selector": "footer a[aria-label=\"RSS フィード\"][href=\"/feed.xml\"]",
+          "text": "",
+          "linkKind": "internal",
+          "href": "/feed.xml",
+          "ariaExpanded": false,
+          "viewports": {
+            "desktop": true,
+            "mobile": true
+          }
+        },
+        "footer a[aria-label=\"X (Twitter)\"][href=\"https://x.com/nabetama\"]": {
+          "type": "interactive",
+          "region": "footer",
+          "tag": "a",
+          "selector": "footer a[aria-label=\"X (Twitter)\"][href=\"https://x.com/nabetama\"]",
+          "text": "",
+          "linkKind": "external",
+          "href": "https://x.com/nabetama",
+          "ariaExpanded": false,
+          "viewports": {
+            "desktop": true,
+            "mobile": true
+          }
+        },
+        "footer a[href=\"/\"] \"nabetama.com\"": {
+          "type": "interactive",
+          "region": "footer",
+          "tag": "a",
+          "selector": "footer a[href=\"/\"]",
+          "text": "nabetama.com",
+          "linkKind": "internal",
+          "href": "/",
+          "ariaExpanded": false,
+          "viewports": {
+            "desktop": true,
+            "mobile": true
+          }
+        },
+        "footer a[href=\"/about/\"] \"About me\"": {
+          "type": "interactive",
+          "region": "footer",
+          "tag": "a",
+          "selector": "footer a[href=\"/about/\"]",
+          "text": "About me",
+          "linkKind": "internal",
+          "href": "/about/",
+          "ariaExpanded": false,
+          "viewports": {
+            "desktop": true,
+            "mobile": true
+          }
+        },
+        "footer a[href=\"/posts/\"] \"Archive\"": {
+          "type": "interactive",
+          "region": "footer",
+          "tag": "a",
+          "selector": "footer a[href=\"/posts/\"]",
+          "text": "Archive",
+          "linkKind": "internal",
+          "href": "/posts/",
+          "ariaExpanded": false,
+          "viewports": {
+            "desktop": true,
+            "mobile": true
+          }
+        },
+        "footer a[href=\"/tags/\"] \"Tags\"": {
+          "type": "interactive",
+          "region": "footer",
+          "tag": "a",
+          "selector": "footer a[href=\"/tags/\"]",
+          "text": "Tags",
+          "linkKind": "internal",
+          "href": "/tags/",
+          "ariaExpanded": false,
+          "viewports": {
+            "desktop": true,
+            "mobile": true
+          }
+        },
+        "header <nav aria-label=\"メイン (スマホ)\">": {
+          "type": "landmark",
+          "region": "header",
+          "tag": "nav",
+          "selector": "header nav[aria-label=\"メイン (スマホ)\"]",
+          "text": "",
+          "linkKind": null,
+          "href": null,
+          "ariaExpanded": false,
+          "viewports": {
+            "desktop": false,
+            "mobile": false
+          }
+        },
+        "header <nav aria-label=\"メイン\">": {
+          "type": "landmark",
+          "region": "header",
+          "tag": "nav",
+          "selector": "header nav[aria-label=\"メイン\"]",
+          "text": "",
+          "linkKind": null,
+          "href": null,
+          "ariaExpanded": false,
+          "viewports": {
+            "desktop": true,
+            "mobile": false
+          }
+        },
+        "header a[href=\"/\"] \"nabetama.com\"": {
+          "type": "interactive",
+          "region": "header",
+          "tag": "a",
+          "selector": "header a[href=\"/\"]",
+          "text": "nabetama.com",
+          "linkKind": "internal",
+          "href": "/",
+          "ariaExpanded": false,
+          "viewports": {
+            "desktop": true,
+            "mobile": true
+          }
+        },
+        "header a[href=\"/about/\"] \"About me\"": {
+          "type": "interactive",
+          "region": "header",
+          "tag": "a",
+          "selector": "header a[href=\"/about/\"]",
+          "text": "About me",
+          "linkKind": "internal",
+          "href": "/about/",
+          "ariaExpanded": false,
+          "viewports": {
+            "desktop": true,
+            "mobile": false
+          }
+        },
+        "header a[href=\"/posts/\"] \"Archive\"": {
+          "type": "interactive",
+          "region": "header",
+          "tag": "a",
+          "selector": "header a[href=\"/posts/\"]",
+          "text": "Archive",
+          "linkKind": "internal",
+          "href": "/posts/",
+          "ariaExpanded": false,
+          "viewports": {
+            "desktop": true,
+            "mobile": false
+          }
+        },
+        "header a[href=\"/tags/\"] \"Tags\"": {
+          "type": "interactive",
+          "region": "header",
+          "tag": "a",
+          "selector": "header a[href=\"/tags/\"]",
+          "text": "Tags",
+          "linkKind": "internal",
+          "href": "/tags/",
+          "ariaExpanded": false,
+          "viewports": {
+            "desktop": true,
+            "mobile": false
+          }
+        },
+        "header button#menu-toggle[aria-label=\"メニュー\"]": {
+          "type": "interactive",
+          "region": "header",
+          "tag": "button",
+          "selector": "header button#menu-toggle[aria-label=\"メニュー\"]",
+          "text": "",
+          "linkKind": null,
+          "href": null,
+          "ariaExpanded": true,
+          "viewports": {
+            "desktop": false,
+            "mobile": true
+          }
+        },
+        "header button#theme-toggle[aria-label=\"ダークモード\"]": {
+          "type": "interactive",
+          "region": "header",
+          "tag": "button",
+          "selector": "header button#theme-toggle[aria-label=\"ダークモード\"]",
+          "text": "",
+          "linkKind": null,
+          "href": null,
+          "ariaExpanded": false,
+          "viewports": {
+            "desktop": true,
+            "mobile": true
+          }
+        },
+        "header nav#mobile-menu": {
+          "type": "structure",
+          "region": "header",
+          "tag": "nav",
+          "selector": "#mobile-menu",
+          "text": "",
+          "linkKind": null,
+          "href": null,
+          "ariaExpanded": false,
+          "viewports": {
+            "desktop": false,
+            "mobile": false
+          }
+        },
+        "main <article>": {
+          "type": "landmark",
+          "region": "main",
+          "tag": "article",
+          "selector": "main article",
+          "text": "",
+          "linkKind": null,
+          "href": null,
+          "ariaExpanded": false,
+          "viewports": {
+            "desktop": true,
+            "mobile": true
+          }
+        },
+        "main <h1>": {
+          "type": "landmark",
+          "region": "main",
+          "tag": "h1",
+          "selector": "main h1",
+          "text": "",
+          "linkKind": null,
+          "href": null,
+          "ariaExpanded": false,
+          "viewports": {
+            "desktop": true,
+            "mobile": true
+          }
+        },
+        "main <header>": {
+          "type": "landmark",
+          "region": "main",
+          "tag": "header",
+          "selector": "main header",
+          "text": "",
+          "linkKind": null,
+          "href": null,
+          "ariaExpanded": false,
+          "viewports": {
+            "desktop": true,
+            "mobile": true
+          }
+        },
+        "main <nav aria-label=\"パンくずリスト\">": {
+          "type": "landmark",
+          "region": "main",
+          "tag": "nav",
+          "selector": "main nav[aria-label=\"パンくずリスト\"]",
+          "text": "",
+          "linkKind": null,
+          "href": null,
+          "ariaExpanded": false,
+          "viewports": {
+            "desktop": true,
+            "mobile": true
+          }
+        },
+        "main a[href=\"/\"] \"Home\"": {
+          "type": "interactive",
+          "region": "main",
+          "tag": "a",
+          "selector": "main a[href=\"/\"]",
+          "text": "Home",
+          "linkKind": "internal",
+          "href": "/",
+          "ariaExpanded": false,
+          "viewports": {
+            "desktop": true,
+            "mobile": true
+          }
+        },
+        "main a[href=\"/posts/:slug/\"]": {
+          "type": "interactive",
+          "region": "main",
+          "tag": "a",
           "selector": "main a[href^=\"/posts/\"]",
           "text": "",
           "linkKind": "dynamic",
@@ -2882,6 +2847,8 @@
         },
         "main a[href=\"/tags/\"] \"Tags\"": {
           "type": "interactive",
+          "region": "main",
+          "tag": "a",
           "selector": "main a[href=\"/tags/\"]",
           "text": "Tags",
           "linkKind": "internal",
@@ -2894,6 +2861,425 @@
         },
         "main main#main": {
           "type": "structure",
+          "region": "main",
+          "tag": "main",
+          "selector": "#main",
+          "text": "",
+          "linkKind": null,
+          "href": null,
+          "ariaExpanded": false,
+          "viewports": {
+            "desktop": true,
+            "mobile": true
+          }
+        }
+      }
+    },
+    "src/pages/tags/index.astro": {
+      "file": "src/pages/tags/index.astro",
+      "route": "/tags/",
+      "path": "/tags/",
+      "kind": "page",
+      "status": 200,
+      "head": [
+        "link[rel=\"alternate\"]",
+        "link[rel=\"apple-touch-icon\"]",
+        "link[rel=\"canonical\"]",
+        "link[rel=\"icon\"]",
+        "link[rel=\"manifest\"]",
+        "link[rel=\"sitemap\"]",
+        "meta[name=\"author\"]",
+        "meta[name=\"color-scheme\"]",
+        "meta[name=\"description\"]",
+        "meta[name=\"theme-color\"]",
+        "meta[name=\"twitter:card\"]",
+        "meta[name=\"twitter:creator\"]",
+        "meta[name=\"twitter:description\"]",
+        "meta[name=\"twitter:image\"]",
+        "meta[name=\"twitter:image:alt\"]",
+        "meta[name=\"twitter:site\"]",
+        "meta[name=\"twitter:title\"]",
+        "meta[name=\"viewport\"]",
+        "meta[property=\"og:description\"]",
+        "meta[property=\"og:image\"]",
+        "meta[property=\"og:image:alt\"]",
+        "meta[property=\"og:image:height\"]",
+        "meta[property=\"og:image:width\"]",
+        "meta[property=\"og:locale\"]",
+        "meta[property=\"og:site_name\"]",
+        "meta[property=\"og:title\"]",
+        "meta[property=\"og:type\"]",
+        "meta[property=\"og:url\"]"
+      ],
+      "elements": {
+        "body <footer>": {
+          "type": "landmark",
+          "region": "body",
+          "tag": "footer",
+          "selector": "footer",
+          "text": "",
+          "linkKind": null,
+          "href": null,
+          "ariaExpanded": false,
+          "viewports": {
+            "desktop": true,
+            "mobile": true
+          }
+        },
+        "body <header>": {
+          "type": "landmark",
+          "region": "body",
+          "tag": "header",
+          "selector": "header",
+          "text": "",
+          "linkKind": null,
+          "href": null,
+          "ariaExpanded": false,
+          "viewports": {
+            "desktop": true,
+            "mobile": true
+          }
+        },
+        "body <main>": {
+          "type": "landmark",
+          "region": "body",
+          "tag": "main",
+          "selector": "main",
+          "text": "",
+          "linkKind": null,
+          "href": null,
+          "ariaExpanded": false,
+          "viewports": {
+            "desktop": true,
+            "mobile": true
+          }
+        },
+        "body a[href=\"#:anchor\"]": {
+          "type": "interactive",
+          "region": "body",
+          "tag": "a",
+          "selector": "body a[href^=\"#\"]",
+          "text": "",
+          "linkKind": "anchor",
+          "href": null,
+          "ariaExpanded": false,
+          "viewports": {
+            "desktop": true,
+            "mobile": true
+          }
+        },
+        "footer <nav aria-label=\"フッター\">": {
+          "type": "landmark",
+          "region": "footer",
+          "tag": "nav",
+          "selector": "footer nav[aria-label=\"フッター\"]",
+          "text": "",
+          "linkKind": null,
+          "href": null,
+          "ariaExpanded": false,
+          "viewports": {
+            "desktop": true,
+            "mobile": true
+          }
+        },
+        "footer a[aria-label=\"GitHub\"][href=\"https://github.com/nabetama\"]": {
+          "type": "interactive",
+          "region": "footer",
+          "tag": "a",
+          "selector": "footer a[aria-label=\"GitHub\"][href=\"https://github.com/nabetama\"]",
+          "text": "",
+          "linkKind": "external",
+          "href": "https://github.com/nabetama",
+          "ariaExpanded": false,
+          "viewports": {
+            "desktop": true,
+            "mobile": true
+          }
+        },
+        "footer a[aria-label=\"RSS フィード\"][href=\"/feed.xml\"]": {
+          "type": "interactive",
+          "region": "footer",
+          "tag": "a",
+          "selector": "footer a[aria-label=\"RSS フィード\"][href=\"/feed.xml\"]",
+          "text": "",
+          "linkKind": "internal",
+          "href": "/feed.xml",
+          "ariaExpanded": false,
+          "viewports": {
+            "desktop": true,
+            "mobile": true
+          }
+        },
+        "footer a[aria-label=\"X (Twitter)\"][href=\"https://x.com/nabetama\"]": {
+          "type": "interactive",
+          "region": "footer",
+          "tag": "a",
+          "selector": "footer a[aria-label=\"X (Twitter)\"][href=\"https://x.com/nabetama\"]",
+          "text": "",
+          "linkKind": "external",
+          "href": "https://x.com/nabetama",
+          "ariaExpanded": false,
+          "viewports": {
+            "desktop": true,
+            "mobile": true
+          }
+        },
+        "footer a[href=\"/\"] \"nabetama.com\"": {
+          "type": "interactive",
+          "region": "footer",
+          "tag": "a",
+          "selector": "footer a[href=\"/\"]",
+          "text": "nabetama.com",
+          "linkKind": "internal",
+          "href": "/",
+          "ariaExpanded": false,
+          "viewports": {
+            "desktop": true,
+            "mobile": true
+          }
+        },
+        "footer a[href=\"/about/\"] \"About me\"": {
+          "type": "interactive",
+          "region": "footer",
+          "tag": "a",
+          "selector": "footer a[href=\"/about/\"]",
+          "text": "About me",
+          "linkKind": "internal",
+          "href": "/about/",
+          "ariaExpanded": false,
+          "viewports": {
+            "desktop": true,
+            "mobile": true
+          }
+        },
+        "footer a[href=\"/posts/\"] \"Archive\"": {
+          "type": "interactive",
+          "region": "footer",
+          "tag": "a",
+          "selector": "footer a[href=\"/posts/\"]",
+          "text": "Archive",
+          "linkKind": "internal",
+          "href": "/posts/",
+          "ariaExpanded": false,
+          "viewports": {
+            "desktop": true,
+            "mobile": true
+          }
+        },
+        "footer a[href=\"/tags/\"] \"Tags\"": {
+          "type": "interactive",
+          "region": "footer",
+          "tag": "a",
+          "selector": "footer a[href=\"/tags/\"]",
+          "text": "Tags",
+          "linkKind": "internal",
+          "href": "/tags/",
+          "ariaExpanded": false,
+          "viewports": {
+            "desktop": true,
+            "mobile": true
+          }
+        },
+        "header <nav aria-label=\"メイン (スマホ)\">": {
+          "type": "landmark",
+          "region": "header",
+          "tag": "nav",
+          "selector": "header nav[aria-label=\"メイン (スマホ)\"]",
+          "text": "",
+          "linkKind": null,
+          "href": null,
+          "ariaExpanded": false,
+          "viewports": {
+            "desktop": false,
+            "mobile": false
+          }
+        },
+        "header <nav aria-label=\"メイン\">": {
+          "type": "landmark",
+          "region": "header",
+          "tag": "nav",
+          "selector": "header nav[aria-label=\"メイン\"]",
+          "text": "",
+          "linkKind": null,
+          "href": null,
+          "ariaExpanded": false,
+          "viewports": {
+            "desktop": true,
+            "mobile": false
+          }
+        },
+        "header a[href=\"/\"] \"nabetama.com\"": {
+          "type": "interactive",
+          "region": "header",
+          "tag": "a",
+          "selector": "header a[href=\"/\"]",
+          "text": "nabetama.com",
+          "linkKind": "internal",
+          "href": "/",
+          "ariaExpanded": false,
+          "viewports": {
+            "desktop": true,
+            "mobile": true
+          }
+        },
+        "header a[href=\"/about/\"] \"About me\"": {
+          "type": "interactive",
+          "region": "header",
+          "tag": "a",
+          "selector": "header a[href=\"/about/\"]",
+          "text": "About me",
+          "linkKind": "internal",
+          "href": "/about/",
+          "ariaExpanded": false,
+          "viewports": {
+            "desktop": true,
+            "mobile": false
+          }
+        },
+        "header a[href=\"/posts/\"] \"Archive\"": {
+          "type": "interactive",
+          "region": "header",
+          "tag": "a",
+          "selector": "header a[href=\"/posts/\"]",
+          "text": "Archive",
+          "linkKind": "internal",
+          "href": "/posts/",
+          "ariaExpanded": false,
+          "viewports": {
+            "desktop": true,
+            "mobile": false
+          }
+        },
+        "header a[href=\"/tags/\"] \"Tags\"": {
+          "type": "interactive",
+          "region": "header",
+          "tag": "a",
+          "selector": "header a[href=\"/tags/\"]",
+          "text": "Tags",
+          "linkKind": "internal",
+          "href": "/tags/",
+          "ariaExpanded": false,
+          "viewports": {
+            "desktop": true,
+            "mobile": false
+          }
+        },
+        "header button#menu-toggle[aria-label=\"メニュー\"]": {
+          "type": "interactive",
+          "region": "header",
+          "tag": "button",
+          "selector": "header button#menu-toggle[aria-label=\"メニュー\"]",
+          "text": "",
+          "linkKind": null,
+          "href": null,
+          "ariaExpanded": true,
+          "viewports": {
+            "desktop": false,
+            "mobile": true
+          }
+        },
+        "header button#theme-toggle[aria-label=\"ダークモード\"]": {
+          "type": "interactive",
+          "region": "header",
+          "tag": "button",
+          "selector": "header button#theme-toggle[aria-label=\"ダークモード\"]",
+          "text": "",
+          "linkKind": null,
+          "href": null,
+          "ariaExpanded": false,
+          "viewports": {
+            "desktop": true,
+            "mobile": true
+          }
+        },
+        "header nav#mobile-menu": {
+          "type": "structure",
+          "region": "header",
+          "tag": "nav",
+          "selector": "#mobile-menu",
+          "text": "",
+          "linkKind": null,
+          "href": null,
+          "ariaExpanded": false,
+          "viewports": {
+            "desktop": false,
+            "mobile": false
+          }
+        },
+        "main <h1>": {
+          "type": "landmark",
+          "region": "main",
+          "tag": "h1",
+          "selector": "main h1",
+          "text": "",
+          "linkKind": null,
+          "href": null,
+          "ariaExpanded": false,
+          "viewports": {
+            "desktop": true,
+            "mobile": true
+          }
+        },
+        "main <header>": {
+          "type": "landmark",
+          "region": "main",
+          "tag": "header",
+          "selector": "main header",
+          "text": "",
+          "linkKind": null,
+          "href": null,
+          "ariaExpanded": false,
+          "viewports": {
+            "desktop": true,
+            "mobile": true
+          }
+        },
+        "main <nav aria-label=\"パンくずリスト\">": {
+          "type": "landmark",
+          "region": "main",
+          "tag": "nav",
+          "selector": "main nav[aria-label=\"パンくずリスト\"]",
+          "text": "",
+          "linkKind": null,
+          "href": null,
+          "ariaExpanded": false,
+          "viewports": {
+            "desktop": true,
+            "mobile": true
+          }
+        },
+        "main a[href=\"/\"] \"Home\"": {
+          "type": "interactive",
+          "region": "main",
+          "tag": "a",
+          "selector": "main a[href=\"/\"]",
+          "text": "Home",
+          "linkKind": "internal",
+          "href": "/",
+          "ariaExpanded": false,
+          "viewports": {
+            "desktop": true,
+            "mobile": true
+          }
+        },
+        "main a[href=\"/tags/:tag/\"]": {
+          "type": "interactive",
+          "region": "main",
+          "tag": "a",
+          "selector": "main a[href^=\"/tags/\"]",
+          "text": "",
+          "linkKind": "dynamic",
+          "href": null,
+          "ariaExpanded": false,
+          "viewports": {
+            "desktop": true,
+            "mobile": true
+          }
+        },
+        "main main#main": {
+          "type": "structure",
+          "region": "main",
+          "tag": "main",
           "selector": "#main",
           "text": "",
           "linkKind": null,
