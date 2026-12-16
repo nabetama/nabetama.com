@@ -5,6 +5,7 @@ import {
   amazonEmbedPlugin,
   amazonUrlOfParagraph,
   isAmazonShortHost,
+  type MdxJsxFlowNode,
   parseAmazonUrl,
   parseGetItemsResponse,
 } from "./amazon-embed.ts";
@@ -393,5 +394,268 @@ describe("amazonEmbedPlugin", () => {
     const { ctx } = makeCtx("root");
     await plugin.paragraph(node, ctx);
     assert.equal(called, 0);
+  });
+
+  it("手書きの AmazonCard で store が値を返したら API の値で置き換え、url とその他の属性は残す", async () => {
+    const manualUrl = "https://www.amazon.co.jp/dp/B09B2SBHQK?tag=test-22";
+    const plugin = amazonEmbedPlugin({
+      store: {
+        async get() {
+          return {
+            asin: "B09B2SBHQK",
+            title: "API 商品名",
+            description: "API の概要",
+            image: {
+              url: "https://m.media-amazon.com/images/I/api.jpg",
+              width: 500,
+              height: 400,
+            },
+          };
+        },
+      },
+    });
+    const node: MdxJsxFlowNode = {
+      type: "mdxJsxFlowElement",
+      name: "AmazonCard",
+      attributes: [
+        { type: "mdxJsxAttribute", name: "title", value: "手書き商品名" },
+        { type: "mdxJsxAttribute", name: "url", value: manualUrl },
+        { type: "mdxJsxAttribute", name: "description", value: "手書き概要" },
+        {
+          type: "mdxJsxAttribute",
+          name: "image",
+          value: "https://m.media-amazon.com/images/I/manual.jpg",
+        },
+        { type: "mdxJsxAttribute", name: "imageWidth", value: "200" },
+        { type: "mdxJsxAttribute", name: "imageHeight", value: "200" },
+        { type: "mdxJsxAttribute", name: "asin", value: "OLDASIN000" },
+        { type: "mdxJsxAttribute", name: "data-note", value: "keep-me" },
+      ],
+      children: [],
+    };
+    const { ctx, getReplaced } = makeCtx("root");
+    await plugin.mdxJsxFlowElement(node, ctx);
+
+    assert.deepEqual(getReplaced(), {
+      type: "mdxJsxFlowElement",
+      name: "AmazonCard",
+      attributes: [
+        { type: "mdxJsxAttribute", name: "url", value: manualUrl },
+        { type: "mdxJsxAttribute", name: "asin", value: "B09B2SBHQK" },
+        { type: "mdxJsxAttribute", name: "title", value: "API 商品名" },
+        { type: "mdxJsxAttribute", name: "description", value: "API の概要" },
+        {
+          type: "mdxJsxAttribute",
+          name: "image",
+          value: "https://m.media-amazon.com/images/I/api.jpg",
+        },
+        { type: "mdxJsxAttribute", name: "imageWidth", value: "500" },
+        { type: "mdxJsxAttribute", name: "imageHeight", value: "400" },
+        { type: "mdxJsxAttribute", name: "data-note", value: "keep-me" },
+      ],
+      children: [],
+    });
+  });
+
+  it("手書きの AmazonCard で store が null を返したら置き換えない", async () => {
+    const manualUrl = "https://www.amazon.co.jp/dp/B09B2SBHQK?tag=test-22";
+    const plugin = amazonEmbedPlugin({
+      store: {
+        async get() {
+          return null;
+        },
+      },
+    });
+    const node: MdxJsxFlowNode = {
+      type: "mdxJsxFlowElement",
+      name: "AmazonCard",
+      attributes: [
+        { type: "mdxJsxAttribute", name: "url", value: manualUrl },
+        { type: "mdxJsxAttribute", name: "title", value: "手書き商品名" },
+      ],
+      children: [],
+    };
+    const { ctx, getReplaced } = makeCtx("root");
+    await plugin.mdxJsxFlowElement(node, ctx);
+    assert.equal(getReplaced(), undefined);
+  });
+
+  it("手書きの AmazonCard で API に image・description が無ければ手書きの値を残す", async () => {
+    const manualUrl = "https://www.amazon.co.jp/dp/B09B2SBHQK?tag=test-22";
+    const plugin = amazonEmbedPlugin({
+      store: {
+        async get() {
+          return {
+            asin: "B09B2SBHQK",
+            title: "API 商品名のみ",
+          };
+        },
+      },
+    });
+    const node: MdxJsxFlowNode = {
+      type: "mdxJsxFlowElement",
+      name: "AmazonCard",
+      attributes: [
+        { type: "mdxJsxAttribute", name: "url", value: manualUrl },
+        { type: "mdxJsxAttribute", name: "title", value: "手書き商品名" },
+        { type: "mdxJsxAttribute", name: "description", value: "手書き概要" },
+        {
+          type: "mdxJsxAttribute",
+          name: "image",
+          value: "https://m.media-amazon.com/images/I/manual.jpg",
+        },
+        { type: "mdxJsxAttribute", name: "imageWidth", value: "300" },
+        { type: "mdxJsxAttribute", name: "imageHeight", value: "250" },
+      ],
+      children: [],
+    };
+    const { ctx, getReplaced } = makeCtx("root");
+    await plugin.mdxJsxFlowElement(node, ctx);
+
+    assert.deepEqual(getReplaced(), {
+      type: "mdxJsxFlowElement",
+      name: "AmazonCard",
+      attributes: [
+        { type: "mdxJsxAttribute", name: "url", value: manualUrl },
+        { type: "mdxJsxAttribute", name: "asin", value: "B09B2SBHQK" },
+        { type: "mdxJsxAttribute", name: "title", value: "API 商品名のみ" },
+        { type: "mdxJsxAttribute", name: "description", value: "手書き概要" },
+        {
+          type: "mdxJsxAttribute",
+          name: "image",
+          value: "https://m.media-amazon.com/images/I/manual.jpg",
+        },
+        { type: "mdxJsxAttribute", name: "imageWidth", value: "300" },
+        { type: "mdxJsxAttribute", name: "imageHeight", value: "250" },
+      ],
+      children: [],
+    });
+  });
+
+  it("対象外の手書き JSX 要素では store.get も replaceNode も呼ばない", async () => {
+    let called = 0;
+    const plugin = amazonEmbedPlugin({
+      store: {
+        async get() {
+          called++;
+          return { asin: "B09B2SBHQK", title: "API 商品名" };
+        },
+      },
+    });
+
+    const cases: MdxJsxFlowNode[] = [
+      // url が式 (value がオブジェクト)
+      {
+        type: "mdxJsxFlowElement",
+        name: "AmazonCard",
+        attributes: [
+          {
+            type: "mdxJsxAttribute",
+            name: "url",
+            value: { type: "mdxJsxAttributeValueExpression", value: "myUrl" },
+          },
+          { type: "mdxJsxAttribute", name: "title", value: "式 URL" },
+        ],
+        children: [],
+      },
+      // url 属性なし
+      {
+        type: "mdxJsxFlowElement",
+        name: "AmazonCard",
+        attributes: [
+          { type: "mdxJsxAttribute", name: "title", value: "URL なし" },
+        ],
+        children: [],
+      },
+      // スプレッド属性あり
+      {
+        type: "mdxJsxFlowElement",
+        name: "AmazonCard",
+        attributes: [
+          {
+            type: "mdxJsxAttribute",
+            name: "url",
+            value: "https://www.amazon.co.jp/dp/B09B2SBHQK",
+          },
+          { type: "mdxJsxExpressionAttribute", value: "...props" },
+        ],
+        children: [],
+      },
+      // Amazon 以外の URL
+      {
+        type: "mdxJsxFlowElement",
+        name: "AmazonCard",
+        attributes: [
+          {
+            type: "mdxJsxAttribute",
+            name: "url",
+            value: "https://example.com/dp/B09B2SBHQK",
+          },
+          { type: "mdxJsxAttribute", name: "title", value: "他サイト" },
+        ],
+        children: [],
+      },
+      // name が AmazonCard 以外
+      {
+        type: "mdxJsxFlowElement",
+        name: "TweetCard",
+        attributes: [
+          {
+            type: "mdxJsxAttribute",
+            name: "url",
+            value: "https://www.amazon.co.jp/dp/B09B2SBHQK",
+          },
+        ],
+        children: [],
+      },
+    ];
+
+    for (const node of cases) {
+      const { ctx, getReplaced } = makeCtx("root");
+      await plugin.mdxJsxFlowElement(node, ctx);
+      assert.equal(getReplaced(), undefined);
+    }
+    assert.equal(called, 0);
+  });
+
+  it("作った属性が元の属性と同じなら replaceNode を呼ばない", async () => {
+    const manualUrl = "https://www.amazon.co.jp/dp/B09B2SBHQK?tag=test-22";
+    const plugin = amazonEmbedPlugin({
+      store: {
+        async get() {
+          return {
+            asin: "B09B2SBHQK",
+            title: "同じ商品名",
+            description: "同じ概要",
+            image: {
+              url: "https://m.media-amazon.com/images/I/same.jpg",
+              width: 500,
+              height: 400,
+            },
+          };
+        },
+      },
+    });
+    const node: MdxJsxFlowNode = {
+      type: "mdxJsxFlowElement",
+      name: "AmazonCard",
+      attributes: [
+        { type: "mdxJsxAttribute", name: "url", value: manualUrl },
+        { type: "mdxJsxAttribute", name: "asin", value: "B09B2SBHQK" },
+        { type: "mdxJsxAttribute", name: "title", value: "同じ商品名" },
+        { type: "mdxJsxAttribute", name: "description", value: "同じ概要" },
+        {
+          type: "mdxJsxAttribute",
+          name: "image",
+          value: "https://m.media-amazon.com/images/I/same.jpg",
+        },
+        { type: "mdxJsxAttribute", name: "imageWidth", value: "500" },
+        { type: "mdxJsxAttribute", name: "imageHeight", value: "400" },
+      ],
+      children: [],
+    };
+    const { ctx, getReplaced } = makeCtx("root");
+    await plugin.mdxJsxFlowElement(node, ctx);
+    assert.equal(getReplaced(), undefined);
   });
 });

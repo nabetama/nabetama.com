@@ -60,6 +60,8 @@ Amazon product cards render purely with HTML and CSS (no `<script>`). The most c
 - `description` (optional): Short product summary
 - `asin` (optional): 10-character ASIN
 
+When Creators API credentials are available (or a matching entry is cached in `src/content/amazon-items.json`), builds replace `title`, `image`, `imageWidth`, `imageHeight`, `description`, and `asin` with the API values while keeping `url` as written. If the API is unavailable or fetching fails, the card renders with the manually written attributes and the build succeeds. Elements with an expression `url` (`url={...}`) or spread attributes (`{...props}`) are left untouched.
+
 #### Automatic conversion (via Creators API)
 
 Pasting a Japanese Amazon product URL (`amazon.co.jp` / `www.amazon.co.jp` with `/dp/`, `/gp/product/`, `/gp/aw/d/`, or `/exec/obidos/ASIN/`) or a shortened URL (`link.amazon` — which redirects through `amzlinks.in` — `amzn.to`, or `amzn.asia`) on its own line in a top-level paragraph converts it into an `<AmazonCard>` at build time. Inline links, labeled links (`[title](url)`), and links inside lists or blockquotes are left untouched. Links that do not resolve to a product page (such as links to the Amazon homepage) remain normal links rather than becoming cards. When API credentials are not set, builds do not resolve shortened URLs over the network either (cached `shortUrls` and `items` entries in `src/content/amazon-items.json` are still used), and when fetching fails or credentials are absent, the build succeeds and the URL remains a normal link.
