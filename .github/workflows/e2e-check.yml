@@ -2,6 +2,7 @@ name: E2E coverage check
 
 # 実装の変更に対して E2E テストが更新されているかを PR ごとに確認する。
 # 判定は e2e/lib/check-coverage.mjs (Node.js 標準モジュールと git だけで動くため依存のインストールは不要)。
+# あわせて単体テストと、dist の静的チェックを実行する。
 on:
   pull_request:
 
@@ -28,6 +29,26 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version-file: .node-version
-      # src/lib の純粋な関数の単体テスト。Node.js の型除去で .ts を直接実行するため依存のインストールは不要
+      # src/lib・e2e/lib の純粋な関数の単体テスト。Node.js の型除去で .ts を直接実行するため依存のインストールは不要
       - name: 単体テスト
-        run: node --test src/lib/
+        run: node --test src/lib/ e2e/lib/
+
+  # E2E 用にビルドした dist の全ページを、ブラウザを使わずに確かめる (h1・alt・メタ・リンク切れ・タグなど)。
+  # 記事だけの PR でも実行する。E2E 用のビルドはネットワークに出ない (astro.config.mjs)。
+  dist:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: E2E 用にビルドする
+        run: pnpm build
+        env:
+          E2E_FIXTURES: "1"
+          ASTRO_TELEMETRY_DISABLED: "1"
+      - name: dist の静的チェック
+        run: node e2e/lib/check-dist.mjs

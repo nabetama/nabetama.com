@@ -8,11 +8,13 @@ import { createAmazonApi } from "./src/lib/amazon-api.ts";
 import { createAmazonStore } from "./src/lib/amazon-cache.ts";
 import { amazonEmbedPlugin } from "./src/lib/amazon-embed.ts";
 import { createAmazonScaffolder } from "./src/lib/amazon-scaffold.ts";
+import { E2E_FIXTURES } from "./src/lib/e2e-fixtures.ts";
 import { createTweetStore } from "./src/lib/tweet-cache.ts";
 import { tweetEmbedPlugin } from "./src/lib/tweet-embed.ts";
 import { MIN_POSTS_FOR_INDEXED_TAG } from "./src/site.config.ts";
 
-if (existsSync(".env.local")) {
+// E2E のビルドは API の認証情報を使わず、ネットワークにも出ない (下の createEmbedStores)
+if (!E2E_FIXTURES && existsSync(".env.local")) {
   process.loadEnvFile(".env.local");
 }
 
@@ -34,6 +36,56 @@ function createConfiguredAmazonApi() {
       partnerTag,
     },
   });
+}
+
+const TWEET_CACHE = "./src/content/tweets.json";
+const AMAZON_CACHE = "./src/content/amazon-items.json";
+
+/** 先に登録したストアから順に引き、最初に見つかった値を返す。 */
+function firstHit(...stores) {
+  return {
+    async get(...args) {
+      for (const store of stores) {
+        const hit = await store.get(...args);
+        if (hit) return hit;
+      }
+      return null;
+    },
+  };
+}
+
+/**
+ * ポストと Amazon の情報を引くストア。
+ * E2E のビルドでは、フィクスチャのキャッシュ (e2e/fixtures/) → 本物のキャッシュの順に引き、ネットワークには出ない。
+ * キャッシュに無いポストは、取得に失敗したときと同じく普通のリンクのまま残る。
+ */
+function createEmbedStores() {
+  if (!E2E_FIXTURES) {
+    return {
+      tweets: createTweetStore({ cachePath: TWEET_CACHE }),
+      amazon: createAmazonStore({
+        cachePath: AMAZON_CACHE,
+        api: createConfiguredAmazonApi(),
+      }),
+    };
+  }
+  const offline = () => {
+    throw new Error("E2E のビルドではネットワークに出ない");
+  };
+  return {
+    tweets: firstHit(
+      createTweetStore({
+        cachePath: "./e2e/fixtures/tweets.json",
+        fetch: offline,
+        warn: () => {},
+      }),
+      createTweetStore({ cachePath: TWEET_CACHE, fetch: offline }),
+    ),
+    amazon: firstHit(
+      createAmazonStore({ cachePath: "./e2e/fixtures/amazon-items.json" }),
+      createAmazonStore({ cachePath: AMAZON_CACHE }),
+    ),
+  };
 }
 
 const SITE_URL = "https://nabetama.com";
@@ -81,6 +133,11 @@ function postLastmods() {
   return map;
 }
 
+/** E2E 専用の記事とタグのページ。E2E のビルドでも sitemap には載せない。 */
+const isFixtureUrl = (page) =>
+  /^\/(posts|tags)\/e2e-/.test(new URL(page).pathname);
+
+const embedStores = createEmbedStores();
 const lastmods = postLastmods();
 const thinTags = thinTagUrls();
 
@@ -103,14 +160,9 @@ export default defineConfig({
     shikiConfig: { theme: "github-dark-default" },
     processor: satteri({
       mdastPlugins: [
-        tweetEmbedPlugin({
-          store: createTweetStore({ cachePath: "./src/content/tweets.json" }),
-        }),
+        tweetEmbedPlugin({ store: embedStores.tweets }),
         amazonEmbedPlugin({
-          store: createAmazonStore({
-            cachePath: "./src/content/amazon-items.json",
-            api: createConfiguredAmazonApi(),
-          }),
+          store: embedStores.amazon,
           onMissing: ({ url, fileURL }) =>
             amazonScaffolder.scaffold(fileURL, url),
         }),
@@ -128,7 +180,7 @@ export default defineConfig({
     },
     mdx(),
     sitemap({
-      filter: (page) => !thinTags.has(page),
+      filter: (page) => !thinTags.has(page) && !isFixtureUrl(page),
       serialize(item) {
         const lastmod = lastmods.get(item.url);
         return lastmod ? { ...item, lastmod } : item;

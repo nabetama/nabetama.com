@@ -86,7 +86,6 @@ export default class HtmlE2eReporter {
     }
     const trace = result.attachments.find((a) => a.name === "trace")?.path;
 
-    // 自動生成テストは test() の呼び出し位置が inventory-tests.ts になるため、
     // テストが属するファイル (file スイート) を基準にする
     const describes = [];
     let suite = test.parent;
@@ -100,7 +99,7 @@ export default class HtmlE2eReporter {
       line: test.location.line,
       scenario: describes.join(" › ") || file,
       title: test.title,
-      generated: file.includes("/generated/"),
+      inventory: file === "e2e/tests/ui-inventory.spec.ts",
       status: result.status,
       expectedStatus: test.expectedStatus,
       duration: result.duration,

@@ -1,42 +1,39 @@
-import type { APIRequestContext, Page } from "@playwright/test";
 import {
-  blockXEmbeds,
+  CATALOG,
   expect,
-  latestPostPath,
-  listPostLinks,
+  FIXTURE_NEWER,
+  FIXTURE_OLDER,
   MOBILE,
   snap,
   sources,
   step,
+  TAG_COMMON,
   test,
 } from "./fixtures";
 
-/** 目次 (h2/h3 見出し) を持つ記事を新しい順に探す。 */
-async function findPostWithToc(page: Page, request: APIRequestContext) {
-  await page.goto("/posts/");
-  for (const { href } of await listPostLinks(page)) {
-    const html = await (await request.get(href)).text();
-    if (html.includes("toc-link")) return href;
-  }
-  return null;
-}
+// 記事ページはカタログ記事 (e2e/fixtures/content/posts/e2e-catalog.mdx) で検証する。
+// 実記事の中身・記事数に依存させないため、期待値は固定で書く。
+const CATALOG_TITLE = "E2E カタログ記事";
 
 test.describe("記事ページ", () => {
   test(
-    "最新記事のタイトル・公開日・パンくずが表示される",
+    "記事のタイトル・公開日・更新日・パンくずが表示される",
     sources(
       "src/layouts/PostLayout.astro",
       "src/pages/posts/[...slug].astro",
       "src/components/Breadcrumbs.astro",
       "src/lib/date.ts",
+      "src/lib/posts.ts",
+      "src/lib/e2e-fixtures.ts",
+      "src/content.config.ts",
     ),
     async ({ page }) => {
-      const path = await latestPostPath(page);
-      await step(page, `${path} を開く`, () => page.goto(path));
-      const h1 = page.locator("article h1");
-      await expect(h1).not.toBeEmpty();
-      await expect(page.locator("article header time").first()).toHaveText(
-        /^\d{4}年\d{2}月\d{2}日$/,
+      await step(page, `${CATALOG} を開く`, () => page.goto(CATALOG));
+      await expect(page.locator("article header h1")).toHaveText(CATALOG_TITLE);
+      const times = page.locator("article header time");
+      await expect(times.first()).toHaveText("2020年01月02日");
+      await expect(page.locator("article header")).toContainText(
+        "更新: 2020年02月03日",
       );
       const crumbs = page.locator(
         "main nav[aria-label='パンくずリスト'] ol li",
@@ -44,16 +41,17 @@ test.describe("記事ページ", () => {
       await expect(crumbs).toHaveCount(3);
       await expect(crumbs.nth(0)).toHaveText("Home");
       await expect(crumbs.nth(1)).toHaveText("Archive");
-      await expect(crumbs.last()).toHaveText((await h1.textContent()) ?? "");
+      await expect(crumbs.last()).toHaveText(CATALOG_TITLE);
       await expect(crumbs.last().locator("[aria-current='page']")).toHaveCount(
         1,
       );
       await expect(page.locator("article header")).toContainText(
         /約\d+分で読めます/,
       );
-      await expect(page).toHaveTitle(
-        `${(await h1.textContent())?.trim()} | nabetama.com`,
-      );
+      await expect(
+        page.locator("article header ul[aria-label='タグ'] a"),
+      ).toHaveText(["#e2e-catalog", "#e2e-common"]);
+      await expect(page).toHaveTitle(`${CATALOG_TITLE} | nabetama.com`);
     },
   );
 
@@ -61,8 +59,7 @@ test.describe("記事ページ", () => {
     "パンくずの Archive と「すべての記事を見る」で記事一覧に戻れる",
     sources("src/layouts/PostLayout.astro"),
     async ({ page }) => {
-      const path = await latestPostPath(page);
-      await step(page, `${path} を開く`, () => page.goto(path));
+      await step(page, `${CATALOG} を開く`, () => page.goto(CATALOG));
       await step(page, "パンくずの Archive をクリックする", () =>
         page
           .locator("main nav[aria-label='パンくずリスト']")
@@ -70,7 +67,7 @@ test.describe("記事ページ", () => {
           .click(),
       );
       await expect(page).toHaveURL(/\/posts\/?$/);
-      await step(page, `${path} に戻る`, () => page.goto(path));
+      await step(page, `${CATALOG} に戻る`, () => page.goto(CATALOG));
       await step(page, "「すべての記事を見る」をクリックする", () =>
         page.getByRole("link", { name: "すべての記事を見る" }).click(),
       );
@@ -82,16 +79,13 @@ test.describe("記事ページ", () => {
     "記事のタグからタグページに遷移でき、元の記事がそのタグページに載っている",
     sources("src/layouts/PostLayout.astro", "src/pages/tags/[tag].astro"),
     async ({ page }) => {
-      const path = await latestPostPath(page);
-      await step(page, `${path} を開く`, () => page.goto(path));
-      const tag = page.locator('article header a[href^="/tags/"]').first();
-      test.skip((await tag.count()) === 0, "最新記事にタグがない");
-      const href = (await tag.getAttribute("href")) ?? "";
-      const name = decodeURIComponent(href.replace(/^\/tags\/|\/$/g, ""));
-      await expect(tag).toHaveText(`#${name}`);
-      await step(page, `タグ「${name}」をクリックする`, () => tag.click());
-      await expect(page.locator("main h1")).toHaveText(`${name} の記事`);
-      await expect(page.locator(`main a[href="${path}"]`)).toHaveCount(1);
+      await step(page, `${CATALOG} を開く`, () => page.goto(CATALOG));
+      const tag = page.locator(`article header a[href="${TAG_COMMON}"]`);
+      await expect(tag).toHaveText("#e2e-common");
+      await step(page, "タグ「e2e-common」をクリックする", () => tag.click());
+      await expect(page).toHaveURL(TAG_COMMON);
+      await expect(page.locator("main h1")).toHaveText("e2e-common の記事");
+      await expect(page.locator(`main a[href="${CATALOG}"]`)).toHaveCount(1);
     },
   );
 
@@ -104,32 +98,40 @@ test.describe("記事ページ", () => {
       "src/components/Prose.astro",
     ),
     async ({ page, baseURL }) => {
-      await blockXEmbeds(page);
-      const path = await latestPostPath(page);
-      await step(page, `${path} を開いて最下部までスクロールする`, async () => {
-        await page.goto(path);
-        await page.evaluate(() =>
-          window.scrollTo(0, document.body.scrollHeight),
-        );
-        await page.waitForLoadState("networkidle");
-      });
+      await step(
+        page,
+        `${CATALOG} を開いて最下部までスクロールする`,
+        async () => {
+          await page.goto(CATALOG);
+          await page.evaluate(() =>
+            window.scrollTo(0, document.body.scrollHeight),
+          );
+          await page.waitForLoadState("networkidle");
+        },
+      );
+      const origin = new URL(baseURL ?? "http://localhost").origin;
       const images = await page.locator("article .prose img").evaluateAll(
         (els, origin) =>
           (els as HTMLImageElement[]).map((img) => ({
             src: img.currentSrc || img.src,
             alt: img.getAttribute("alt"),
-            loaded:
-              !img.src.startsWith(origin as string) ||
-              (img.complete && img.naturalWidth > 0),
+            sameOrigin: img.src.startsWith(origin),
+            loaded: img.complete && img.naturalWidth > 0,
           })),
-        new URL(baseURL ?? "http://localhost").origin,
+        origin,
       );
+      // Markdown の画像・<Image>・生の img 2 つ・Amazon のカード 3 つ
+      expect(images.length).toBe(7);
       expect(
         images.filter((i) => !i.alt).map((i) => i.src),
         "alt なし",
       ).toEqual([]);
       expect(
-        images.filter((i) => !i.loaded).map((i) => i.src),
+        images.filter((i) => i.sameOrigin).length,
+        "同一オリジンの画像",
+      ).toBe(4);
+      expect(
+        images.filter((i) => i.sameOrigin && !i.loaded).map((i) => i.src),
         "読み込み失敗",
       ).toEqual([]);
     },
@@ -144,34 +146,36 @@ test.describe("記事本文の表示", () => {
       "src/components/mdx/ScrollTable.astro",
       "src/components/mdx/index.ts",
     ),
-    async ({ page, request }) => {
-      await page.goto("/posts/");
-      let withTable = "";
-      let withImage = "";
-      for (const { href } of await listPostLinks(page)) {
-        const html = await (await request.get(href)).text();
-        if (!withTable && html.includes('class="table-scroll"'))
-          withTable = href;
-        if (!withImage && /<img loading="lazy"/.test(html)) withImage = href;
-        if (withTable && withImage) break;
-      }
-      expect(withImage, "遅延読み込みの画像を持つ記事がない").not.toBe("");
-      await step(page, `画像のある記事 ${withImage} を開く`, () =>
-        page.goto(withImage),
+    async ({ page }) => {
+      await step(page, `${CATALOG} を開く`, () => page.goto(CATALOG));
+      const markdownImage = page.locator(
+        "article .prose img[src='/default_og_image.jpg']",
       );
-      await expect(
-        page.locator("article .prose img[loading='lazy']").first(),
-      ).toHaveAttribute("decoding", "async");
-      test.skip(!withTable, "表を持つ記事がない");
-      await step(page, `表のある記事 ${withTable} を開く`, () =>
-        page.goto(withTable),
+      await expect(markdownImage.first()).toHaveAttribute("loading", "lazy");
+      await expect(markdownImage.first()).toHaveAttribute("decoding", "async");
+      const scroll = page.locator("article .prose .table-scroll");
+      await expect(scroll.locator("> table")).toHaveCount(1);
+      await expect(scroll).toHaveCSS("overflow-x", "auto");
+      await expect(scroll).toHaveAttribute("role", "region");
+    },
+  );
+
+  test(
+    "スマホ幅で、列の多い表は表の中だけが横にスクロールする",
+    sources("src/components/mdx/ScrollTable.astro", "src/styles/global.css"),
+    async ({ page }) => {
+      await page.setViewportSize(MOBILE.viewport);
+      await step(page, `スマホ幅で ${CATALOG} を開く`, () =>
+        page.goto(CATALOG),
       );
-      await expect(
-        page.locator("article .prose .table-scroll > table").first(),
-      ).toBeAttached();
-      await expect(page.locator(".table-scroll").first()).toHaveCSS(
-        "overflow-x",
-        "auto",
+      const scroll = page.locator("article .prose .table-scroll");
+      await scroll.scrollIntoViewIfNeeded();
+      const { scrollWidth, clientWidth } = await scroll.evaluate((el) => ({
+        scrollWidth: el.scrollWidth,
+        clientWidth: el.clientWidth,
+      }));
+      expect(scrollWidth, "表が画面幅に収まっている").toBeGreaterThan(
+        clientWidth,
       );
     },
   );
@@ -186,10 +190,14 @@ test.describe("記事本文の見出しリンク・コードのコピー", () =>
       "src/components/mdx/H3.astro",
       "src/components/mdx/index.ts",
     ),
-    async ({ page, request }) => {
-      const path = await findPostWithToc(page, request);
-      test.skip(!path, "見出しを持つ記事がない");
-      await step(page, `${path} を開く`, () => page.goto(path as string));
+    async ({ page }) => {
+      await step(page, `${CATALOG} を開く`, () => page.goto(CATALOG));
+      await expect(
+        page.locator("article .prose h2[id] a.heading-anchor"),
+      ).not.toHaveCount(0);
+      await expect(
+        page.locator("article .prose h3[id] a.heading-anchor"),
+      ).not.toHaveCount(0);
       const heading = page.locator("article .prose h2[id]").first();
       const id = (await heading.getAttribute("id")) ?? "";
       const anchor = heading.locator("a.heading-anchor");
@@ -211,23 +219,14 @@ test.describe("記事本文の見出しリンク・コードのコピー", () =>
   test(
     "コードブロックの「コピー」でコードがクリップボードに入る",
     sources("src/components/mdx/CodeBlock.astro"),
-    async ({ page, request, context }) => {
+    async ({ page, context }) => {
       await context.grantPermissions(["clipboard-read", "clipboard-write"]);
-      await page.goto("/posts/");
-      let path = "";
-      for (const { href } of await listPostLinks(page)) {
-        if ((await (await request.get(href)).text()).includes("copy-code")) {
-          path = href;
-          break;
-        }
-      }
-      test.skip(!path, "コードブロックを持つ記事がない");
-      await step(page, `コードのある記事 ${path} を開く`, () =>
-        page.goto(path),
-      );
+      await step(page, `${CATALOG} を開く`, () => page.goto(CATALOG));
+      await expect(page.locator(".code-block")).toHaveCount(3);
       const block = page.locator(".code-block").first();
       await block.scrollIntoViewIfNeeded();
       const code = await block.locator("pre").innerText();
+      expect(code).toContain("export function greet");
       await step(page, "コードブロックの「コピー」をクリックする", async () => {
         await block.hover();
         await block.locator("button.copy-code").click();
@@ -249,21 +248,22 @@ test.describe("記事ページの目次 (PC)", () => {
       "src/components/post/TableOfContents.astro",
       "src/layouts/PostLayout.astro",
     ),
-    async ({ page, request }) => {
-      const path = await findPostWithToc(page, request);
-      test.skip(!path, "目次を持つ記事がない");
-      await step(page, `目次のある記事 ${path} を開く`, () =>
-        page.goto(path as string),
-      );
+    async ({ page }) => {
+      await step(page, `${CATALOG} を開く`, () => page.goto(CATALOG));
       const toc = page.locator("aside nav[aria-label='目次']");
       await expect(toc).toBeVisible();
       const links = toc.locator("a.toc-link");
       const headingCount = await page
         .locator("article .prose h2[id], article .prose h3[id]")
         .count();
+      expect(headingCount).toBeGreaterThan(2);
       await expect(links).toHaveCount(headingCount);
 
-      const last = links.last();
+      // 脚注の見出し (Footnotes, id="footnote-label") は sr-only で画面に出ないため、移動先の確認から外す。
+      // 目次に見えない見出しが載ることは残課題 (カタログ記事で見つかった)。
+      const last = toc
+        .locator("a.toc-link:not([data-slug='footnote-label'])")
+        .last();
       const slug = (await last.getAttribute("data-slug")) ?? "";
       await step(
         page,
@@ -282,12 +282,8 @@ test.describe("記事ページの目次 (PC)", () => {
   test(
     "スクロール位置に応じて目次の現在位置がハイライトされる",
     sources("src/components/post/TableOfContents.astro"),
-    async ({ page, request }) => {
-      const path = await findPostWithToc(page, request);
-      test.skip(!path, "目次を持つ記事がない");
-      await step(page, `目次のある記事 ${path} を開く`, () =>
-        page.goto(path as string),
-      );
+    async ({ page }) => {
+      await step(page, `${CATALOG} を開く`, () => page.goto(CATALOG));
       const first = page.locator("aside a.toc-link").first();
       const slug = (await first.getAttribute("data-slug")) ?? "";
       await step(page, "最初の見出しまでスクロールする", async () => {
@@ -303,6 +299,22 @@ test.describe("記事ページの目次 (PC)", () => {
       });
     },
   );
+
+  test(
+    "見出しのない記事には目次が出ない",
+    sources(
+      "src/components/post/TableOfContents.astro",
+      "src/components/post/MobileToc.astro",
+      "src/layouts/PostLayout.astro",
+    ),
+    async ({ page }) => {
+      await step(page, `${FIXTURE_NEWER} を開く`, () =>
+        page.goto(FIXTURE_NEWER),
+      );
+      await expect(page.locator("a.toc-link")).toHaveCount(0);
+      await expect(page.locator("#mobile-toc-toggle")).toHaveCount(0);
+    },
+  );
 });
 
 test.describe("記事ページの目次 (スマホ)", () => {
@@ -314,11 +326,9 @@ test.describe("記事ページの目次 (スマホ)", () => {
       "src/components/post/MobileToc.astro",
       "src/layouts/PostLayout.astro",
     ),
-    async ({ page, request }) => {
-      const path = await findPostWithToc(page, request);
-      test.skip(!path, "目次を持つ記事がない");
-      await step(page, `スマホ幅で ${path} を開く`, () =>
-        page.goto(path as string),
+    async ({ page }) => {
+      await step(page, `スマホ幅で ${CATALOG} を開く`, () =>
+        page.goto(CATALOG),
       );
       const toggle = page.locator("#mobile-toc-toggle");
       const dropdown = page.locator("#mobile-toc-dropdown");
@@ -351,14 +361,12 @@ test.describe("記事ページの目次 (スマホ)", () => {
       "src/components/post/MobileToc.astro",
       "src/layouts/PostLayout.astro",
     ),
-    async ({ page, request }) => {
-      const path = await findPostWithToc(page, request);
-      test.skip(!path, "目次を持つ記事がない");
+    async ({ page }) => {
       await step(
         page,
-        `スマホ幅で ${path} を開いて下までスクロールする`,
+        `スマホ幅で ${CATALOG} を開いて下までスクロールする`,
         async () => {
-          await page.goto(path as string);
+          await page.goto(CATALOG);
           await page.evaluate(() =>
             window.scrollTo(0, document.body.scrollHeight),
           );
@@ -379,81 +387,79 @@ test.describe("記事ページの目次 (スマホ)", () => {
 
 test.describe("記事ページの前後の記事・関連記事・シェア", () => {
   test(
-    "前の記事・次の記事が記事一覧の並びで隣の記事を指す",
-    sources("src/components/post/PostNav.astro", "src/lib/posts.ts"),
+    "前の記事・次の記事が日付の並びで隣の記事を指す",
+    sources(
+      "src/components/post/PostNav.astro",
+      "src/pages/posts/[...slug].astro",
+      "src/lib/post-utils.ts",
+    ),
     async ({ page }) => {
-      await step(page, "/posts/ を開く", () => page.goto("/posts/"));
-      const links = await listPostLinks(page);
-      test.skip(links.length < 3, "記事が 3 件未満");
-      const [newer, current, older] = links;
-      await step(page, `2 番目に新しい記事 ${current.href} を開く`, () =>
-        page.goto(current.href),
-      );
+      await step(page, `${CATALOG} を開く`, () => page.goto(CATALOG));
       const nav = page.locator("nav[aria-label='前後の記事']");
       await expect(nav.locator("a[rel='prev']")).toHaveAttribute(
         "href",
-        older.href,
+        FIXTURE_OLDER,
       );
       await expect(nav.locator("a[rel='next']")).toHaveAttribute(
         "href",
-        newer.href,
+        FIXTURE_NEWER,
       );
       await step(page, "「前の記事」をクリックする", () =>
         nav.locator("a[rel='prev']").click(),
       );
-      await expect(page.locator("article h1").first()).toHaveText(older.title);
+      await expect(page).toHaveURL(FIXTURE_OLDER);
+      await expect(page.locator("article header h1")).toHaveText(
+        "E2E 古い記事",
+      );
     },
   );
 
   test(
-    "最新の記事には「次の記事」がない",
-    sources("src/components/post/PostNav.astro"),
+    "最新の記事には「次の記事」がなく、最古の記事には「前の記事」がない",
+    sources(
+      "src/components/post/PostNav.astro",
+      "src/pages/posts/[...slug].astro",
+    ),
     async ({ page }) => {
-      const path = await latestPostPath(page);
-      await step(page, `${path} を開く`, () => page.goto(path));
-      await expect(
-        page.locator("nav[aria-label='前後の記事'] a[rel='next']"),
-      ).toHaveCount(0);
+      const nav = page.locator("nav[aria-label='前後の記事']");
+      await step(page, `${FIXTURE_NEWER} を開く`, () =>
+        page.goto(FIXTURE_NEWER),
+      );
+      await expect(nav.locator("a[rel='next']")).toHaveCount(0);
+      await expect(nav.locator("a[rel='prev']")).toHaveAttribute(
+        "href",
+        CATALOG,
+      );
+      await step(page, `${FIXTURE_OLDER} を開く`, () =>
+        page.goto(FIXTURE_OLDER),
+      );
+      await expect(nav.locator("a[rel='prev']")).toHaveCount(0);
+      await expect(nav.locator("a[rel='next']")).toHaveAttribute(
+        "href",
+        CATALOG,
+      );
     },
   );
 
   test(
     "関連する記事は自分以外で、共通のタグを持つ記事だけが載る",
-    sources("src/layouts/PostLayout.astro", "src/lib/posts.ts"),
-    async ({ page, request }) => {
-      await page.goto("/posts/");
-      let path = "";
-      for (const { href } of await listPostLinks(page)) {
-        if (
-          (await (await request.get(href)).text()).includes("related-heading")
-        ) {
-          path = href;
-          break;
-        }
-      }
-      test.skip(!path, "関連記事を持つ記事がない");
-      await step(page, `関連記事のある記事 ${path} を開く`, () =>
-        page.goto(path),
-      );
-      const tags = await page
-        .locator("article header ul[aria-label='タグ'] a")
-        .evaluateAll((els) => els.map((e) => e.getAttribute("href") ?? ""));
+    sources(
+      "src/layouts/PostLayout.astro",
+      "src/pages/posts/[...slug].astro",
+      "src/lib/post-utils.ts",
+    ),
+    async ({ page }) => {
+      await step(page, `${CATALOG} を開く`, () => page.goto(CATALOG));
       const related = page.locator(
         "section[aria-labelledby='related-heading'] article a",
       );
-      const hrefs = await related.evaluateAll((els) =>
-        els.map((e) => e.getAttribute("href") ?? ""),
+      // e2e-newer は e2e-common を共有し、e2e-older は共通のタグを持たない
+      await expect(related).toHaveCount(1);
+      await expect(related).toHaveAttribute("href", FIXTURE_NEWER);
+      await step(page, `${FIXTURE_OLDER} を開く`, () =>
+        page.goto(FIXTURE_OLDER),
       );
-      expect(hrefs.length).toBeGreaterThan(0);
-      expect(hrefs.length).toBeLessThanOrEqual(3);
-      expect(hrefs).not.toContain(path);
-      for (const href of hrefs) {
-        const html = await (await request.get(href)).text();
-        expect(
-          tags.some((t) => html.includes(`href="${t}"`)),
-          `${href} が ${tags.join(", ")} のどれも持たない`,
-        ).toBe(true);
-      }
+      await expect(page.locator("#related-heading")).toHaveCount(0);
     },
   );
 
@@ -461,16 +467,13 @@ test.describe("記事ページの前後の記事・関連記事・シェア", ()
     "シェアのリンクが記事の URL とタイトルを含む",
     sources("src/components/post/ShareLinks.astro"),
     async ({ page }) => {
-      const path = await latestPostPath(page);
-      await step(page, `${path} を開く`, () => page.goto(path));
-      const url = `https://nabetama.com${path}`;
-      const x = page.getByRole("link", { name: "ポスト" });
+      await step(page, `${CATALOG} を開く`, () => page.goto(CATALOG));
+      const url = `https://nabetama.com${CATALOG}`;
+      const x = page.getByRole("link", { name: "ポスト", exact: true });
       const href = new URL((await x.getAttribute("href")) ?? "");
       expect(href.hostname).toBe("x.com");
       expect(href.searchParams.get("url")).toBe(url);
-      expect(href.searchParams.get("text")).toBe(
-        (await page.locator("article h1").textContent())?.trim(),
-      );
+      expect(href.searchParams.get("text")).toBe(CATALOG_TITLE);
       await expect(
         page.getByRole("link", { name: /はてなブックマーク/ }),
       ).toHaveAttribute(
@@ -485,15 +488,14 @@ test.describe("記事ページの前後の記事・関連記事・シェア", ()
     sources("src/components/post/ShareLinks.astro"),
     async ({ page, context }) => {
       await context.grantPermissions(["clipboard-read", "clipboard-write"]);
-      const path = await latestPostPath(page);
-      await step(page, `${path} を開く`, () => page.goto(path));
+      await step(page, `${CATALOG} を開く`, () => page.goto(CATALOG));
       const button = page.getByRole("button", { name: "URL をコピー" });
       await step(page, "「URL をコピー」をクリックする", () => button.click());
       await expect(
         page.getByRole("button", { name: "コピーしました" }),
       ).toBeVisible();
       expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
-        `https://nabetama.com${path}`,
+        `https://nabetama.com${CATALOG}`,
       );
     },
   );

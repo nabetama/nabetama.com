@@ -132,17 +132,25 @@ test.describe("トップページ", () => {
       const href = (await link.getAttribute("href")) ?? "";
       await step(page, `カード「${title}」をクリックする`, () => link.click());
       await expect(page).toHaveURL(href);
-      await expect(page.locator("h1").last()).toHaveText(title);
+      await expect(page.locator("article header h1")).toHaveText(title);
     },
   );
 
+  // カードのタグと同じ TagLink を、必ずあるトップのタグ一覧で確かめる。
+  // カードのタグのリンク先がすべてあることは dist.spec.ts (D5) が確かめる。
   test(
-    "記事カードのタグをクリックすると、そのタグの記事一覧に遷移する",
-    sources("src/pages/index.astro", "src/pages/tags/[tag].astro"),
+    "トップのタグ一覧のタグをクリックすると、そのタグの記事一覧に遷移する",
+    sources(
+      "src/pages/index.astro",
+      "src/components/TagLink.astro",
+      "src/pages/tags/[tag].astro",
+    ),
     async ({ page }) => {
       await step(page, "/ を開く", () => page.goto("/"));
-      const tag = page.locator('article.blog-card a[href^="/tags/"]').first();
-      test.skip((await tag.count()) === 0, "タグ付きのカードがない");
+      const tag = page
+        .locator("section", { has: page.locator("#tags-heading") })
+        .locator('a[href^="/tags/"]')
+        .first();
       const href = (await tag.getAttribute("href")) ?? "";
       const name = decodeURIComponent(href.replace(/^\/tags\/|\/$/g, ""));
       await step(page, `タグ「${name}」をクリックする`, () => tag.click());

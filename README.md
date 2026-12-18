@@ -100,12 +100,20 @@ To enable automatic fetching:
 ## E2E (動作確認)
 
 ```sh
-pnpm e2e               # build → preview → UI change detection → Playwright E2E → HTML report
-pnpm e2e --skip-build  # reuse dist/
+pnpm e2e               # E2E build (E2E_FIXTURES=1) → preview → UI change detection → Playwright E2E → HTML report (~30 s)
+pnpm e2e --skip-build  # reuse dist/ (must be an E2E build)
 pnpm e2e --skip-build --update-baseline  # accept detected UI changes (e2e/ui-baseline.json)
+pnpm e2e:dist          # static checks on the built dist/ only, no browser (a few seconds)
 pnpm e2e:report        # re-render the report (e.g. after writing e2e-report/analysis.json)
 ```
 
+Set `E2E_PORT` when the default port (4329) is in use; `pnpm e2e` refuses to start on a busy port.
 The report is written to `e2e-report/index.html` (screenshots, steps, result, probable cause and fix suggestion for each test case).
-Tests are in `e2e/tests/`; `e2e/tests/generated/` is regenerated from the UI inventory on every run.
+
+The suite does not depend on real articles:
+
+- **Fixture articles** in `e2e/fixtures/content/posts/` are built only when `E2E_FIXTURES=1`, at the same routes and with the same layout as real articles (`/posts/e2e-*/`, `/tags/e2e-*/`). They never appear in the top page, the archive, the tag list, the feed, or the sitemap. Their ids and tags start with `e2e-`. In the E2E build, X posts and Amazon items come only from caches (`e2e/fixtures/*.json`, then `src/content/*.json`), so the build makes no network requests (`pnpm e2e` and CI also set `ASTRO_TELEMETRY_DISABLED=1`).
+- **The catalog article** (`e2e-catalog.mdx`) contains an example of every Markdown feature, body CSS rule, and MDX component the site supports. When you add support for new syntax or a new component, add an example there and a test for it.
+- **Browser tests** (`e2e/tests/*.spec.ts`) open the fixture articles and one representative page per page type. `ui-inventory.spec.ts` checks that the elements recorded in `e2e/ui-baseline.json` are still present and visible (or hidden) at desktop and mobile widths.
+- **Static checks** (`e2e/lib/dist-checks.mjs`, run by `dist.spec.ts` and `pnpm e2e:dist`) read every HTML file in `dist/` without a browser: one h1, image alt, meta tags, broken internal links, tag pages, previous/next and related posts, drafts, OG images. CI runs them on every pull request, including article-only changes.
 In Claude Code, `/e2e-check` runs this, analyzes failures, and adds tests for UI / spec changes.

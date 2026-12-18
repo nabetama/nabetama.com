@@ -158,12 +158,12 @@ export function diagnose(t, ctx) {
     );
   }
 
-  if (t.generated) {
+  if (t.inventory) {
     causes.push(
-      "このテストは UI インベントリから自動生成されたもの。要素が削除・改名された場合、ベースライン更新前は失敗する。",
+      "このテストはベースライン (e2e/ui-baseline.json) と代表ページを比べている。要素が削除・改名された、または見え方が変わった場合は、ベースラインを更新するまで失敗する。",
     );
     fixes.push(
-      "要素の削除が意図どおりなら `pnpm e2e --update-baseline` でベースラインと自動テストを更新する。",
+      "変更が意図どおりなら `pnpm e2e --skip-build --update-baseline` でベースラインを更新する。意図しない変化なら実装を直す。",
     );
   }
   return { causes, fixes, sources };
