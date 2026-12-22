@@ -1,0 +1,9 @@
+{
+  "1700000000000000000": {
+    "url": "https://x.com/e2e_fixture/status/1700000000000000000",
+    "authorName": "E2E Fixture",
+    "authorHandle": "e2e_fixture",
+    "text": "これは E2E テスト用の作り物のポストです。\n2 行目もあります。",
+    "lang": "ja"
+  }
+}

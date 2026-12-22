@@ -1,14 +1,12 @@
-// UI インベントリ: ビルド済みサイトを巡回して、ページテンプレート (src/pages/ のファイル) ごとに
+// UI インベントリ: ビルド済みサイトの代表ページを開いて、ページテンプレート (src/pages/ のファイル) ごとに
 // 「どの UI 要素が PC 幅・スマホ幅で見えるか」を記録する。
-// ベースライン (e2e/ui-baseline.json) と比べて UI の追加・削除を検知し、
-// 現在のインベントリから e2e/tests/generated/*.spec.ts を生成する。
+// ベースライン (e2e/ui-baseline.json) と比べて UI の追加・削除を検知する。
+// ベースラインの要素が見えることは e2e/tests/ui-inventory.spec.ts が確かめる。
 import { execFileSync } from "node:child_process";
 import {
   existsSync,
-  mkdirSync,
   readdirSync,
   readFileSync,
-  rmSync,
   statSync,
   writeFileSync,
 } from "node:fs";
@@ -18,9 +16,7 @@ import { collectUi, isActuallyVisible } from "./dom.mjs";
 
 export const ROOT = new URL("../../", import.meta.url).pathname;
 const PAGES_DIR = join(ROOT, "src/pages");
-const DIST_DIR = join(ROOT, "dist");
 export const BASELINE_PATH = join(ROOT, "e2e/ui-baseline.json");
-const GENERATED_DIR = join(ROOT, "e2e/tests/generated");
 
 export const VIEWPORTS = {
   desktop: { viewport: { width: 1440, height: 900 } },
@@ -31,7 +27,21 @@ export const VIEWPORTS = {
   },
 };
 
-const NOT_FOUND_PROBE = "/__e2e-not-found__/";
+/**
+ * テンプレートごとに開く代表ページ。記事・タグは E2E 専用のフィクスチャ (e2e/fixtures/) を開くので、
+ * 実記事を足しても結果は変わらない。src/pages/ にページを足したら、ここに代表ページを足す。
+ */
+export const REPRESENTATIVES = {
+  "src/pages/index.astro": "/",
+  "src/pages/posts/index.astro": "/posts/",
+  "src/pages/posts/[...slug].astro": "/posts/e2e-catalog/",
+  "src/pages/tags/index.astro": "/tags/",
+  "src/pages/tags/[tag].astro": "/tags/e2e-common/",
+  "src/pages/[page].astro": "/about/",
+  "src/pages/404.astro": "/__e2e-not-found__/",
+  "src/pages/feed.xml.ts": "/feed.xml",
+  "src/pages/og/posts/[slug].png.ts": "/og/posts/e2e-newer.png",
+};
 
 function walk(dir) {
   return readdirSync(dir).flatMap((name) => {
@@ -40,71 +50,40 @@ function walk(dir) {
   });
 }
 
-/** src/pages/ のファイルからルートのパターンを作る。 */
+/** src/pages/ のテンプレートと、その代表ページ。代表ページが決まっていないテンプレートがあればエラー。 */
 export function discoverTemplates() {
-  return walk(PAGES_DIR)
+  const files = walk(PAGES_DIR)
     .filter((f) => /\.(astro|md|mdx|ts|js)$/.test(f))
-    .map((file) => {
-      const rel = relative(PAGES_DIR, file);
-      const isEndpoint = /\.(ts|js)$/.test(rel);
-      let route = `/${rel.replace(/\.(astro|md|mdx|ts|js)$/, "")}`;
-      if (!isEndpoint)
-        route = `${route.replace(/(^|\/)index$/, "")}/`.replace(/\/+$/, "/");
-      const dynamic = /\[/.test(route);
-      const pattern = new RegExp(
-        `^${route
-          .replace(/[.*+?^${}()|\\]/g, "\\$&")
-          .replace(/\\\[\.\.\.[^\]]+\]/g, ".+")
-          .replace(/\[[^\]]+\]/g, "[^/]+")}$`,
-      );
-      return {
-        file: `src/pages/${rel}`,
-        route,
-        kind: isEndpoint
-          ? "endpoint"
-          : rel === "404.astro"
-            ? "not-found"
-            : "page",
-        dynamic,
-        pattern,
-      };
-    })
-    .sort(
-      (a, b) =>
-        Number(a.dynamic) - Number(b.dynamic) || a.route.localeCompare(b.route),
+    .map((f) => `src/pages/${relative(PAGES_DIR, f)}`)
+    .sort();
+  const missing = files.filter((f) => !(f in REPRESENTATIVES));
+  if (missing.length) {
+    throw new Error(
+      `代表ページが決まっていないテンプレートがある: ${missing.join(", ")}。e2e/lib/inventory.mjs の REPRESENTATIVES に足す。`,
     );
-}
-
-/** dist/ から実際に生成された URL を列挙する。 */
-function builtUrls() {
-  return walk(DIST_DIR)
-    .map((f) => `/${relative(DIST_DIR, f)}`)
-    .filter((p) => !p.startsWith("/_astro/"))
-    .map((p) =>
-      p.endsWith("/index.html") ? p.slice(0, -"index.html".length) : p,
-    )
-    .map((p) => (p === "/index.html" ? "/" : p));
-}
-
-function assignSamples(templates, maxSamples) {
-  const urls = builtUrls();
-  for (const t of templates) {
-    if (t.kind === "not-found") {
-      t.samples = [NOT_FOUND_PROBE];
-      continue;
-    }
-    const matched = urls.filter((u) => t.pattern.test(u));
-    t.samples = matched.slice(0, maxSamples);
-    t.builtCount = matched.length;
   }
+  return files.map((file) => {
+    const rel = file.replace(/^src\/pages\//, "");
+    const isEndpoint = /\.(ts|js)$/.test(rel);
+    let route = `/${rel.replace(/\.(astro|md|mdx|ts|js)$/, "")}`;
+    if (!isEndpoint)
+      route = `${route.replace(/(^|\/)index$/, "")}/`.replace(/\/+$/, "/");
+    return {
+      file,
+      route,
+      path: REPRESENTATIVES[file],
+      kind: isEndpoint
+        ? "endpoint"
+        : rel === "404.astro"
+          ? "not-found"
+          : "page",
+    };
+  });
 }
 
-/**
- * @param {{baseURL: string, maxSamples?: number}} opts
- */
-export async function collectInventory({ baseURL, maxSamples = Infinity }) {
+/** @param {{baseURL: string}} opts */
+export async function collectInventory({ baseURL }) {
   const templates = discoverTemplates();
-  assignSamples(templates, maxSamples);
   const browser = await chromium.launch();
   const result = {
     generatedAt: new Date().toISOString(),
@@ -117,62 +96,48 @@ export async function collectInventory({ baseURL, maxSamples = Infinity }) {
       await context.addInitScript(
         `window.__e2eIsVisible = ${isActuallyVisible.toString()};`,
       );
-      await context.route(/\.(png|jpe?g|gif|webp|avif|svg|woff2?)$/, (r) =>
-        r.abort(),
+      // 画像・フォントと外部への通信は UI の収集に要らない
+      const origin = new URL(baseURL).origin;
+      await context.route(
+        (url) =>
+          url.origin !== origin ||
+          /\.(png|jpe?g|gif|webp|avif|svg|woff2?)$/.test(url.pathname),
+        (r) => r.abort(),
       );
-      for (const t of templates) {
+      await runPool(templates, 6, async (t) => {
         result.templates[t.file] ??= {
           file: t.file,
           route: t.route,
+          path: t.path,
           kind: t.kind,
-          samples: t.samples.slice(0, 3),
-          builtCount: t.builtCount ?? t.samples.length,
           status: null,
           head: [],
           elements: {},
         };
         const entry = result.templates[t.file];
+        const url = new URL(t.path, baseURL).href;
         if (t.kind === "endpoint") {
-          if (vpName !== "desktop") continue;
-          const url = t.samples[0] ?? t.route;
-          const res = await context.request.get(new URL(url, baseURL).href);
+          if (vpName !== "desktop") return;
+          const res = await context.request.get(url);
           entry.status = res.status();
           entry.contentType = res.headers()["content-type"] ?? "";
-          continue;
+          return;
         }
-        await runPool(t.samples, 6, async (url) => {
-          const page = await context.newPage();
-          try {
-            const res = await page.goto(
-              new URL(encodeURI(decodeURI(url)), baseURL).href,
-              {
-                // UI はページ自身の DOM から集めるため、外部の埋め込み (imgur など) の読み込み完了は待たない。
-                // 外部サイトが応答しないと load イベントが来ず、巡回全体が止まる。
-                waitUntil: "domcontentloaded",
-              },
-            );
-            entry.status ??= res?.status() ?? null;
-            const ui = await page.evaluate(collectUi);
-            entry.head = [...new Set([...entry.head, ...ui.head])].sort();
-            for (const item of ui.items) {
-              entry.elements[item.key] ??= {
-                ...item,
-                visible: undefined,
-                sample: url,
-                viewports: {},
-              };
-              const el = entry.elements[item.key];
-              el.viewports[vpName] =
-                (el.viewports[vpName] ?? false) || item.visible;
-              if (item.visible && !el.viewports[`${vpName}Sample`]) {
-                el.viewports[`${vpName}Sample`] = url;
-              }
-            }
-          } finally {
-            await page.close();
+        const page = await context.newPage();
+        try {
+          // UI はページ自身の DOM から集めるため、load イベントは待たない
+          const res = await page.goto(url, { waitUntil: "domcontentloaded" });
+          entry.status ??= res?.status() ?? null;
+          const ui = await page.evaluate(collectUi);
+          entry.head = [...new Set([...entry.head, ...ui.head])].sort();
+          for (const item of ui.items) {
+            entry.elements[item.key] ??= { ...item, viewports: {} };
+            entry.elements[item.key].viewports[vpName] = item.visible;
           }
-        });
-      }
+        } finally {
+          await page.close();
+        }
+      });
       await context.close();
     }
   } finally {
@@ -188,6 +153,9 @@ export async function collectInventory({ baseURL, maxSamples = Infinity }) {
       Object.entries(t.elements).sort(([a], [b]) => a.localeCompare(b)),
     );
   }
+  result.templates = Object.fromEntries(
+    Object.entries(result.templates).sort(([a], [b]) => a.localeCompare(b)),
+  );
   return result;
 }
 
@@ -223,7 +191,7 @@ export function saveBaseline(inv) {
   );
 }
 
-/** ベースラインには実行ごとに変わる値 (サンプル URL・件数) を入れない。 */
+/** ベースラインには実行ごとに変わる値 (収集日時) を入れない。 */
 function stripVolatile(inv) {
   const templates = {};
   for (const [file, t] of Object.entries(inv.templates)) {
@@ -231,6 +199,8 @@ function stripVolatile(inv) {
     for (const [key, el] of Object.entries(t.elements)) {
       elements[key] = {
         type: el.type,
+        region: el.region,
+        tag: el.tag,
         selector: el.selector,
         text: el.text,
         linkKind: el.linkKind,
@@ -245,6 +215,7 @@ function stripVolatile(inv) {
     templates[file] = {
       file,
       route: t.route,
+      path: t.path,
       kind: t.kind,
       status: t.status,
       head: t.head,
@@ -397,84 +368,4 @@ export function changedSourcesSince(commit) {
   ]))
     files.add(line.slice(3));
   return [...files].sort();
-}
-
-const slugOf = (file) =>
-  file
-    .replace(/^src\/pages\//, "")
-    .replace(/\.(astro|md|mdx|ts|js)$/, "")
-    .replace(/\[\.\.\.([^\]]+)\]/g, "_$1")
-    .replace(/\[([^\]]+)\]/g, "_$1")
-    .replace(/[^\w-]+/g, "-")
-    .replace(/^-|-$/g, "") || "root";
-
-/**
- * 現在のインベントリから自動テストを生成する。
- * @returns {{file: string, tests: number}[]}
- */
-export function generateTests(inv, diff) {
-  rmSync(GENERATED_DIR, { recursive: true, force: true });
-  mkdirSync(GENERATED_DIR, { recursive: true });
-  const newKeys = new Set();
-  for (const ch of diff?.changes ?? [])
-    for (const k of ch.added) newKeys.add(`${ch.file}|${k}`);
-  const newTemplates = new Set((diff?.addedTemplates ?? []).map((t) => t.file));
-  const out = [];
-  for (const t of Object.values(inv.templates)) {
-    if (t.kind === "endpoint") continue;
-    const elements = Object.entries(t.elements).map(([key, el]) => ({
-      key,
-      type: el.type,
-      selector: el.selector,
-      text: el.text,
-      linkKind: el.linkKind,
-      href: el.href,
-      ariaExpanded: el.ariaExpanded,
-      desktop: el.viewports.desktop ? el.viewports.desktopSample : null,
-      mobile: el.viewports.mobile ? el.viewports.mobileSample : null,
-      isNew: newTemplates.has(t.file) || newKeys.has(`${t.file}|${key}`),
-    }));
-    const data = {
-      file: t.file,
-      route: t.route,
-      kind: t.kind,
-      sample: t.samples[0],
-      status: t.status,
-      head: t.head,
-      elements,
-    };
-    const name = `${slugOf(t.file)}.spec.ts`;
-    const count =
-      1 +
-      elements.reduce(
-        (n, e) =>
-          n +
-          (e.desktop ? 1 : 0) +
-          (e.mobile ? 1 : 0) +
-          (e.ariaExpanded && e.desktop ? 1 : 0) +
-          (e.ariaExpanded && e.mobile ? 1 : 0) +
-          ((e.linkKind === "internal" || e.linkKind === "dynamic") &&
-          (e.desktop || e.mobile)
-            ? 1
-            : 0),
-        0,
-      );
-    writeFileSync(join(GENERATED_DIR, name), renderSpec(data));
-    out.push({
-      file: `e2e/tests/generated/${name}`,
-      template: t.file,
-      tests: count,
-    });
-  }
-  return out;
-}
-
-function renderSpec(data) {
-  return `// このファイルは e2e/lib/inventory.mjs が UI インベントリから自動生成する。手で編集しない。
-// 再生成: pnpm e2e (ビルド・巡回のたびに上書きされる)
-// 生成元テンプレート: ${data.file}
-import { defineInventoryTests } from "../inventory-tests";
-
-defineInventoryTests(${JSON.stringify(data, null, 2)});
-`;
 }

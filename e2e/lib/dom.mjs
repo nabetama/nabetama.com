@@ -1,4 +1,4 @@
-// ブラウザ内で実行する関数。inventory.mjs (UI 収集) と自動生成テストの両方で同じ判定を使う。
+// ブラウザ内で実行する関数。inventory.mjs (UI 収集) と ui-inventory.spec.ts の両方で同じ判定を使う。
 // 関数は toString() でブラウザに送るため、外部の変数を参照しないこと。
 
 /**
@@ -25,6 +25,8 @@ export function isActuallyVisible(el) {
  * ページの UI 要素を列挙する。本文 (.prose) 内の要素は記事ごとに変わるため除外する。
  * 記事・タグ・見出しアンカーへのリンクは href を :slug / :tag / :anchor に正規化して 1 件にまとめる。
  * 表示中のページの URL を含む外部リンク (シェアボタンなど) は、ページの URL を :page にしてまとめる。
+ * 文言に数字を含む要素 (「すべての記事を見る (88件)」など) は、記事数で変わらないよう数字を :n にし、
+ * 照合はセレクターだけで行う。
  */
 export function collectUi() {
   const visible = window.__e2eIsVisible;
@@ -95,10 +97,13 @@ export function collectUi() {
     }
     const dynamicText =
       link && (link.kind === "dynamic" || link.kind === "anchor");
-    const text = dynamicText
+    const rawText = dynamicText
       ? ""
       : (el.textContent || "").replace(/\s+/g, " ").trim().slice(0, 40);
-    if (text && !id && !aria) keyBody += ` "${text}"`;
+    const counted = /\d/.test(rawText);
+    const text = counted ? "" : rawText;
+    if (rawText && !id && !aria)
+      keyBody += ` "${rawText.replace(/\d+/g, ":n")}"`;
     add({
       key: `${region} ${keyBody}`,
       type: "interactive",

@@ -32,18 +32,21 @@ test.describe("記事一覧 (Archive)", () => {
     },
   );
 
+  // 一覧のリンク先がすべてあることは dist.spec.ts (D5) が確かめる
   test(
-    "記事一覧のすべてのリンク先が 200 を返す",
-    sources("src/pages/posts/index.astro", "src/pages/posts/[...slug].astro"),
-    async ({ page, request }) => {
-      await step(page, "/posts/ を開く", () => page.goto("/posts/"));
-      const links = await listPostLinks(page);
-      const broken: string[] = [];
-      for (const l of links) {
-        const res = await request.get(l.href);
-        if (res.status() !== 200) broken.push(`${res.status()} ${l.href}`);
+    "記事一覧とトップに E2E 専用の記事が載らない",
+    sources(
+      "src/pages/posts/index.astro",
+      "src/pages/index.astro",
+      "src/lib/posts.ts",
+    ),
+    async ({ page }) => {
+      for (const path of ["/posts/", "/"]) {
+        await step(page, `${path} を開く`, () => page.goto(path));
+        await expect(page.locator('main a[href^="/posts/e2e-"]')).toHaveCount(
+          0,
+        );
       }
-      expect(broken, "リンク切れの記事").toEqual([]);
     },
   );
 
@@ -57,7 +60,7 @@ test.describe("記事一覧 (Archive)", () => {
         page.locator(`main a[href="${first.href}"]`).click(),
       );
       await expect(page).toHaveURL(first.href);
-      await expect(page.locator("article h1")).toHaveText(first.title);
+      await expect(page.locator("article header h1")).toHaveText(first.title);
     },
   );
 });

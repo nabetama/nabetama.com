@@ -1,0 +1,18 @@
+{
+  "items": {
+    "E2E0000001": {
+      "asin": "E2E0000001",
+      "title": "E2E テスト用の作り物の商品",
+      "description": "E2E テストのためだけに用意した、実在しない商品の説明文です。",
+      "image": {
+        "url": "https://m.media-amazon.com/images/I/e2e-fixture.jpg",
+        "width": 500,
+        "height": 500
+      },
+      "fetchedAt": "2020-01-01T00:00:00.000Z"
+    }
+  },
+  "shortUrls": {
+    "https://amzn.to/e2e-fixture": "E2E0000001"
+  }
+}

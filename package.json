@@ -11,7 +11,7 @@
     "start": "astro dev",
     "build": "astro check && astro build",
     "preview": "astro preview",
-    "test": "node --test src/lib/",
+    "test": "node --test src/lib/ e2e/lib/",
     "astro": "astro",
     "write": "node scripts/write-post.js",
     "format": "biome format --write .",
@@ -20,6 +20,7 @@
     "e2e": "node e2e/run.mjs",
     "e2e:report": "node e2e/lib/render-report.mjs",
     "e2e:check": "node e2e/lib/check-coverage.mjs",
+    "e2e:dist": "node e2e/lib/check-dist.mjs",
     "prepare": "git config core.hooksPath .githooks || true"
   },
   "dependencies": {

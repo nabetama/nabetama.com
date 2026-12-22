@@ -1,6 +1,8 @@
 import {
+  CATALOG,
   expect,
-  latestPostPath,
+  FIXTURE_DRAFT,
+  FIXTURE_NEWER,
   listPostLinks,
   sources,
   step,
@@ -14,7 +16,8 @@ test.describe("SEO・配信ファイル", () => {
     "主要ページに title / description / canonical / OGP / lang が設定されている",
     sources("src/layouts/BaseLayout.astro", "astro.config.mjs"),
     async ({ page }) => {
-      const paths = ["/", "/posts/", "/about/", await latestPostPath(page)];
+      // 全ページの同じ検証は dist.spec.ts (D3) がブラウザを使わずに行う
+      const paths = ["/", "/posts/", "/about/", CATALOG];
       for (const path of paths) {
         await step(page, `${path} を開いてメタ情報を確認する`, async () => {
           await page.goto(path);
@@ -44,7 +47,7 @@ test.describe("SEO・配信ファイル", () => {
     "記事ページの og:type が article になっている",
     sources("src/layouts/PostLayout.astro"),
     async ({ page }) => {
-      const path = await latestPostPath(page);
+      const path = CATALOG;
       await step(page, `${path} を開く`, () => page.goto(path));
       await expect(page.locator('meta[property="og:type"]')).toHaveAttribute(
         "content",
@@ -68,6 +71,9 @@ test.describe("SEO・配信ファイル", () => {
       expect(links.length).toBeGreaterThan(0);
       for (const l of links)
         expect(l).toMatch(/^https:\/\/nabetama\.com\/posts\//);
+      expect(xml, "E2E 専用の記事がフィードにある").not.toContain(
+        "/posts/e2e-",
+      );
     },
   );
 
@@ -81,6 +87,9 @@ test.describe("SEO・配信ファイル", () => {
       expect(sitemap).toContain(`<loc>${SITE}/</loc>`);
       expect(sitemap).toMatch(
         /<loc>https:\/\/nabetama\.com\/posts\/[^<]+<\/loc>/,
+      );
+      expect(sitemap, "E2E 専用の記事・タグが sitemap にある").not.toMatch(
+        /\/(posts|tags)\/e2e-/,
       );
       const robots = await request.get("/robots.txt");
       expect(robots.status()).toBe(200);
@@ -108,7 +117,7 @@ test.describe("SEO・構造化データ", () => {
       "src/components/SEO.astro",
     ),
     async ({ page }) => {
-      const path = await latestPostPath(page);
+      const path = CATALOG;
       await step(page, `${path} を開く`, () => page.goto(path));
       const nodes = await jsonLdNodes(page);
       const types = nodes.map((n) => n["@type"]);
@@ -122,7 +131,9 @@ test.describe("SEO・構造化データ", () => {
       );
       const post = nodes.find((n) => n["@type"] === "BlogPosting");
       if (!post) throw new Error("BlogPosting がない");
-      const title = (await page.locator("article h1").textContent())?.trim();
+      const title = (
+        await page.locator("article header h1").textContent()
+      )?.trim();
       expect(post.headline).toBe(title);
       expect(post.url).toBe(`${SITE}${path}`);
       expect(String(post.datePublished)).toMatch(/^\d{4}-\d{2}-\d{2}T/);
@@ -148,9 +159,11 @@ test.describe("SEO・構造化データ", () => {
     "記事ページに公開日・タグの article メタと、サイト名を含まない og:title がある",
     sources("src/components/SEO.astro", "src/layouts/PostLayout.astro"),
     async ({ page }) => {
-      const path = await latestPostPath(page);
+      const path = CATALOG;
       await step(page, `${path} を開く`, () => page.goto(path));
-      const title = (await page.locator("article h1").textContent())?.trim();
+      const title = (
+        await page.locator("article header h1").textContent()
+      )?.trim();
       await expect(page.locator('meta[property="og:title"]')).toHaveAttribute(
         "content",
         title ?? "",
@@ -172,17 +185,17 @@ test.describe("SEO・構造化データ", () => {
   );
 
   test(
-    "すべての記事ページで description が空でない (未設定の記事は本文の冒頭から作る)",
+    "description を書いていない記事は、本文の冒頭から description を作る",
     sources("src/lib/posts.ts", "src/lib/text.ts"),
-    async ({ page, request }) => {
-      await step(page, "/posts/ を開く", () => page.goto("/posts/"));
-      const empty: string[] = [];
-      for (const { href } of await listPostLinks(page)) {
-        const html = await (await request.get(href)).text();
-        const m = html.match(/<meta name="description" content="([^"]*)"/);
-        if (!m || m[1].trim().length === 0) empty.push(href);
-      }
-      expect(empty, "description が空の記事").toEqual([]);
+    async ({ page }) => {
+      // 全記事で空でないことは dist.spec.ts (D3) が確かめる
+      await step(page, `${FIXTURE_NEWER} を開く`, () =>
+        page.goto(FIXTURE_NEWER),
+      );
+      await expect(page.locator('meta[name="description"]')).toHaveAttribute(
+        "content",
+        /^E2E テスト用の記事のうち最も新しいもの。description を書いていないので/,
+      );
     },
   );
 
@@ -206,12 +219,15 @@ test.describe("SEO・構造化データ", () => {
     "draft の記事は公開されず、sitemap・フィードにも載らない",
     sources("src/lib/posts.ts", "src/content.config.ts"),
     async ({ request }) => {
-      const res = await request.get("/posts/1999-01-01/");
+      // draft の全記事 (実記事を含む) は dist.spec.ts (D10) が確かめる
+      const res = await request.get(FIXTURE_DRAFT);
       expect(res.status()).toBe(404);
       const sitemap = await (await request.get("/sitemap-0.xml")).text();
-      expect(sitemap).not.toContain("/posts/1999-01-01/");
+      expect(sitemap).not.toContain(FIXTURE_DRAFT);
       const feed = await (await request.get("/feed.xml")).text();
-      expect(feed).not.toContain("/posts/1999-01-01/");
+      expect(feed).not.toContain(FIXTURE_DRAFT);
+      const tag = await (await request.get("/tags/e2e-common/")).text();
+      expect(tag).not.toContain(FIXTURE_DRAFT);
     },
   );
 
@@ -292,22 +308,14 @@ test.describe("記事ごとの OGP 画像", () => {
       "src/layouts/PostLayout.astro",
     ),
     async ({ page, request }) => {
-      await page.goto("/posts/");
-      let path = "";
-      let image = "";
-      for (const { href } of await listPostLinks(page)) {
-        const html = await (await request.get(href)).text();
-        const m = html.match(/<meta property="og:image" content="([^"]+)"/);
-        if (m && m[1].includes("/og/posts/")) {
-          path = href;
-          image = m[1];
-          break;
-        }
-      }
-      expect(path, "生成画像を使う記事がない").not.toBe("");
+      // 生成画像を使う全記事の PNG は dist.spec.ts (D11) が確かめる
+      const path = FIXTURE_NEWER;
+      await step(page, `${path} を開く`, () => page.goto(path));
+      const image = await page
+        .locator('meta[property="og:image"]')
+        .getAttribute("content");
       const id = path.replace(/^\/posts\/|\/$/g, "");
       expect(image).toBe(`${SITE}/og/posts/${id}.png`);
-      await step(page, `${path} を開く`, () => page.goto(path));
       await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute(
         "content",
         "summary_large_image",
@@ -332,10 +340,10 @@ test.describe("記事ごとの OGP 画像", () => {
     "記事内に画像がある記事の og:image は、その画像を指す",
     sources("src/lib/posts.ts", "src/lib/text.ts"),
     async ({ request }) => {
-      const html = await (await request.get("/posts/2026-01-28/")).text();
+      const html = await (await request.get(CATALOG)).text();
       const m = html.match(/<meta property="og:image" content="([^"]+)"/);
-      expect(m?.[1]).not.toContain("/og/posts/");
-      expect(m?.[1]).toMatch(/^https:\/\//);
+      // カタログ記事の本文で最初の画像
+      expect(m?.[1]).toBe(`${SITE}/default_og_image.jpg`);
     },
   );
 });

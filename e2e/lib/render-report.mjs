@@ -67,8 +67,8 @@ export function renderReport() {
     const a = analysis[key] ?? analysis[t.id] ?? null;
     return { ...t, no: i + 1, key, diagnosis: d, analysis: a };
   });
-  const handwritten = tests.filter((t) => !t.generated);
-  const generated = tests.filter((t) => t.generated);
+  const handwritten = tests.filter((t) => !t.inventory);
+  const inventory = tests.filter((t) => t.inventory);
   const count = (list, ...st) =>
     list.filter((t) => st.includes(t.status)).length;
   const failedStatuses = ["failed", "timedOut", "interrupted"];
@@ -101,10 +101,10 @@ export function renderReport() {
     <div class="card ng"><b>${summary.failed}</b><span>失敗</span></div>
     <div class="card skip"><b>${summary.skipped}</b><span>スキップ</span></div>
     <div class="card"><b>${handwritten.length}</b><span>シナリオテスト</span></div>
-    <div class="card"><b>${generated.length}</b><span>自動生成テスト</span></div>
+    <div class="card"><b>${inventory.length}</b><span>UI インベントリ</span></div>
     <div class="card ${uiDiff?.changeCount ? "warn" : ""}"><b>${uiDiff?.hasBaseline ? (uiDiff.changeCount ?? 0) : "-"}</b><span>UI 変更</span></div>
   </div>
-  <nav class="toc"><a href="#ui">UI 変更検知</a><a href="#scenarios">シナリオテスト</a><a href="#generated">自動生成テスト</a>${changed.length ? '<a href="#changed">変更ファイル</a>' : ""}</nav>
+  <nav class="toc"><a href="#ui">UI 変更検知</a><a href="#scenarios">シナリオテスト</a><a href="#inventory">UI インベントリ</a>${changed.length ? '<a href="#changed">変更ファイル</a>' : ""}</nav>
 </header>
 <main>
 ${buildFailed ? renderBuild(build) : ""}
@@ -114,11 +114,11 @@ ${renderUiDiff(uiDiff, meta)}
   ${renderFilters("scenarios")}
   ${renderGroups(handwritten)}
 </section>
-<section id="generated">
-  <h2>自動生成テスト (UI インベントリ) <small>${generated.length} 件 / 失敗 ${count(generated, ...failedStatuses)} 件</small></h2>
-  <p class="note">e2e/tests/generated/ に UI インベントリから生成したテスト。ページ上の要素が PC 幅・スマホ幅で見えること、リンク先が 200 を返すこと、開閉ボタンの aria-expanded が切り替わることを確認する。<span class="new">新規</span> はベースラインになかった要素。</p>
-  ${renderFilters("generated")}
-  ${renderGroups(generated)}
+<section id="inventory">
+  <h2>UI インベントリ (ui-inventory.spec.ts) <small>${inventory.length} 件 / 失敗 ${count(inventory, ...failedStatuses)} 件</small></h2>
+  <p class="note">e2e/ui-baseline.json に記録した要素が、テンプレートごとの代表ページで PC 幅・スマホ幅ともに記録どおりに見える (見えない) こと、head の要素がそろっていること、開閉ボタンの aria-expanded が切り替わることを確認する。</p>
+  ${renderFilters("inventory")}
+  ${renderGroups(inventory)}
 </section>
 ${changed.length ? `<section id="changed"><h2>このブランチ・作業ツリーで変更されたファイル <small>${changed.length} 件</small></h2><p class="note">main との merge-base からの差分と未コミットの変更。失敗したテストが検証しているファイルと一致した場合、想定原因の先頭に表示している。</p><ul class="files">${changed.map((f) => `<li><code>${esc(f)}</code></li>`).join("")}</ul></section>` : ""}
 </main>
@@ -145,10 +145,7 @@ function renderBuild(build) {
 function renderUiDiff(diff, meta) {
   if (!diff)
     return `<section id="ui"><h2>UI 変更検知</h2><p class="note">UI インベントリを収集していない (--skip-inventory)。</p></section>`;
-  const gen = meta.generated ?? [];
-  const genTotal = gen.reduce((n, g) => n + g.tests, 0);
-  const head = `<p class="note">ビルド済みサイトを PC 幅・スマホ幅で巡回し、ページテンプレート (src/pages/ のファイル) ごとの UI 要素をベースライン <code>e2e/ui-baseline.json</code>${diff.baselineCommit ? ` (コミット <code>${esc(diff.baselineCommit.slice(0, 7))}</code> 時点)` : ""} と比較した。
-  自動生成テストは ${gen.length} ファイル・約 ${genTotal} 件。</p>`;
+  const head = `<p class="note">ページテンプレート (src/pages/ のファイル) ごとの代表ページを PC 幅・スマホ幅で開き、UI 要素をベースライン <code>e2e/ui-baseline.json</code>${diff.baselineCommit ? ` (コミット <code>${esc(diff.baselineCommit.slice(0, 7))}</code> 時点)` : ""} と比較した。</p>`;
   if (!diff.hasBaseline) {
     return `<section id="ui"><h2>UI 変更検知</h2>${head}<p>ベースラインがなかったため、今回のインベントリをベースラインとして保存した。次回以降の実行から差分を検知する。</p></section>`;
   }
@@ -163,7 +160,7 @@ function renderUiDiff(diff, meta) {
   const rows = [];
   for (const t of diff.addedTemplates)
     rows.push(
-      `<tr><td><code>${esc(t.file)}</code></td><td><span class="tag add">ページ追加</span></td><td>${esc(t.route)}</td><td>自動テストを生成した。ページ固有の操作・仕様はシナリオテストを追加する</td></tr>`,
+      `<tr><td><code>${esc(t.file)}</code></td><td><span class="tag add">ページ追加</span></td><td>${esc(t.route)}</td><td>e2e/lib/inventory.mjs の REPRESENTATIVES に代表ページを足し、ベースラインを更新する。ページ固有の操作・仕様はシナリオテストを追加する</td></tr>`,
     );
   for (const t of diff.removedTemplates)
     rows.push(
@@ -200,7 +197,7 @@ export function groupChanges(diff) {
         label: "要素追加",
         target: k,
         action:
-          "表示確認の自動テストを生成した。操作や仕様を伴う要素ならシナリオテストを追加する",
+          "意図どおりならベースラインを更新すると ui-inventory.spec.ts が見え方を確かめる。操作や仕様を伴う要素ならシナリオテストを追加する",
       });
     for (const r of ch.removed)
       add(`del|${r.key}`, ch.file, {

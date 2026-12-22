@@ -1,7 +1,7 @@
-import type { APIRequestContext, Page } from "@playwright/test";
 import {
+  CATALOG,
   expect,
-  listPostLinks,
+  FIXTURE_NEWER,
   MOBILE,
   snap,
   sources,
@@ -9,8 +9,8 @@ import {
   test,
 } from "./fixtures";
 
-// ポストの埋め込みカードを含む記事を一覧から動的に探す。
-// カードを含む記事が公開されるまでは skip になる。
+// カタログ記事には、URL だけの行から変換したカード (e2e/fixtures/tweets.json の作り物のポスト) と
+// 手書きの <TweetCard> が 1 つずつ、ページの先頭から 1000px より下にある。
 
 const TWEET_SOURCES = [
   "src/lib/tweet-embed.ts",
@@ -38,50 +38,36 @@ window.twttr = {
 };
 `;
 
-/** ポストのカードを含む記事を新しい順に探す。 */
-async function findPostWithTweetCard(page: Page, request: APIRequestContext) {
-  await page.goto("/posts/");
-  for (const { href } of await listPostLinks(page)) {
-    const html = await (await request.get(href)).text();
-    if (html.includes("data-tweet-card")) return href;
-  }
-  return null;
-}
-
-/** カードも手貼りの X 埋め込みも含まない記事を探す。 */
-async function findPostWithoutTweet(page: Page, request: APIRequestContext) {
-  await page.goto("/posts/");
-  for (const { href } of await listPostLinks(page)) {
-    const html = await (await request.get(href)).text();
-    if (
-      !html.includes("data-tweet-card") &&
-      !html.includes("platform.twitter.com")
-    ) {
-      return href;
-    }
-  }
-  return null;
-}
-
 test.describe("X ポストの埋め込みカード", () => {
   test(
     "ポストの URL だけの行が、本文・著者・日付・元ポストへのリンクを持つカードになる",
     sources(...TWEET_SOURCES),
-    async ({ page, request }) => {
-      const path = await findPostWithTweetCard(page, request);
-      test.skip(!path, "ポストのカードを含む記事がない");
+    async ({ page }) => {
+      await step(page, `${CATALOG} を開く`, () => page.goto(CATALOG));
 
-      await page.route("https://platform.twitter.com/**", (route) =>
-        route.abort(),
-      );
-      await step(page, `${path} を開く`, () => page.goto(path as string));
-
-      const card = page.locator("[data-tweet-card]").first();
+      const cards = page.locator("[data-tweet-card]");
+      await expect(cards).toHaveCount(2);
+      const card = cards.first();
       await expect(card).toBeVisible();
-      await expect(card.locator("blockquote p")).not.toBeEmpty();
-      await expect(card.locator("figcaption")).not.toBeEmpty();
-      await expect(card.locator('a[href*="/status/"]')).toHaveCount(1);
+      await expect(card).toHaveAttribute(
+        "data-tweet-id",
+        "1700000000000000000",
+      );
+      await expect(card.locator("blockquote p")).toHaveText(
+        /^これは E2E テスト用の作り物のポストです。/,
+      );
+      await expect(card.locator("figcaption")).toContainText(
+        "E2E Fixture (@e2e_fixture)",
+      );
+      await expect(card.locator('a[href*="/status/"]')).toHaveAttribute(
+        "href",
+        "https://x.com/e2e_fixture/status/1700000000000000000",
+      );
       await expect(card.locator("time[datetime]")).toHaveCount(1);
+      // 手書きの <TweetCard> も同じカードになる
+      await expect(cards.nth(1).locator("blockquote p")).toHaveText(
+        "手書きの TweetCard の本文。",
+      );
 
       await step(page, "スマホ幅でもはみ出さないことを確認する", async () => {
         await page.setViewportSize(MOBILE.viewport);
@@ -99,10 +85,7 @@ test.describe("X ポストの埋め込みカード", () => {
   test(
     "ページを開いただけでは X の JS を読み込まず、カードに近づくと 1 回だけ読み込んで公式の埋め込みに差し替える",
     sources(...TWEET_SOURCES),
-    async ({ page, request }) => {
-      const path = await findPostWithTweetCard(page, request);
-      test.skip(!path, "ポストのカードを含む記事がない");
-
+    async ({ page }) => {
       let widgetRequests = 0;
       await page.route("https://platform.twitter.com/**", async (route) => {
         widgetRequests++;
@@ -114,17 +97,20 @@ test.describe("X ポストの埋め込みカード", () => {
       });
 
       await page.setViewportSize({ width: 1280, height: 100 });
-      await step(page, `低いビューポートで ${path} を開く`, () =>
-        page.goto(path as string),
+      await step(page, `低いビューポートで ${CATALOG} を開く`, () =>
+        page.goto(CATALOG),
       );
 
       const card = page.locator("[data-tweet-card]").first();
       const cardTop = await card.evaluate(
         (el) => el.getBoundingClientRect().top + window.scrollY,
       );
-      if (cardTop > 100 + 800) {
-        expect(widgetRequests, "画面外のカードで先に読み込まれている").toBe(0);
-      }
+      // 読み込みはカードが画面の 800px 手前に来たとき。カードはそれより下に置いてある
+      expect(cardTop, "カードがページの上の方にある").toBeGreaterThan(
+        100 + 800,
+      );
+      await page.waitForLoadState("networkidle");
+      expect(widgetRequests, "画面外のカードで先に読み込まれている").toBe(0);
 
       await step(page, "カードまでスクロールして差し替えを待つ", async () => {
         await card.scrollIntoViewIfNeeded();
@@ -143,10 +129,7 @@ test.describe("X ポストの埋め込みカード", () => {
   test(
     "ダークテーマで差し替えた公式埋め込みの iframe は color-scheme: light になる",
     sources(...TWEET_SOURCES),
-    async ({ page, request }) => {
-      const path = await findPostWithTweetCard(page, request);
-      test.skip(!path, "ポストのカードを含む記事がない");
-
+    async ({ page }) => {
       await page.addInitScript(() => {
         localStorage.setItem("theme", "dark");
       });
@@ -175,8 +158,8 @@ window.twttr = {
         });
       });
 
-      await step(page, `ダークテーマで ${path} を開く`, () =>
-        page.goto(path as string),
+      await step(page, `ダークテーマで ${CATALOG} を開く`, () =>
+        page.goto(CATALOG),
       );
       const card = page.locator("[data-tweet-card]").first();
       await step(page, "カードまでスクロールして差し替えを待つ", async () => {
@@ -196,21 +179,22 @@ window.twttr = {
   test(
     "X の JS を読み込めないときは、自前のカードのまま読める",
     sources(...TWEET_SOURCES),
-    async ({ page, request, issues }) => {
-      const path = await findPostWithTweetCard(page, request);
-      test.skip(!path, "ポストのカードを含む記事がない");
-
+    async ({ page, issues }) => {
       await page.route("https://platform.twitter.com/**", (route) =>
         route.abort(),
       );
-      await step(page, `${path} を開いてカードまでスクロールする`, async () => {
-        await page.goto(path as string);
-        await page
-          .locator("[data-tweet-card]")
-          .first()
-          .scrollIntoViewIfNeeded();
-        await page.waitForTimeout(200);
-      });
+      await step(
+        page,
+        `${CATALOG} を開いてカードまでスクロールする`,
+        async () => {
+          await page.goto(CATALOG);
+          await page
+            .locator("[data-tweet-card]")
+            .first()
+            .scrollIntoViewIfNeeded();
+          await page.waitForTimeout(200);
+        },
+      );
 
       const card = page.locator("[data-tweet-card]").first();
       await expect(card.locator("[data-tweet-fallback]")).toBeVisible();
@@ -222,10 +206,7 @@ window.twttr = {
   test(
     "カードの無い記事では X の JS を読み込まない",
     sources(...TWEET_SOURCES),
-    async ({ page, request }) => {
-      const path = await findPostWithoutTweet(page, request);
-      test.skip(!path, "X の埋め込みを含まない記事がない");
-
+    async ({ page }) => {
       let widgetRequests = 0;
       await page.route("https://platform.twitter.com/**", (route) => {
         widgetRequests++;
@@ -234,9 +215,9 @@ window.twttr = {
 
       await step(
         page,
-        `カードの無い記事 ${path} を開いて最下部までスクロールする`,
+        `カードの無い記事 ${FIXTURE_NEWER} を開いて最下部までスクロールする`,
         async () => {
-          await page.goto(path as string);
+          await page.goto(FIXTURE_NEWER);
           await page.evaluate(() =>
             window.scrollTo(0, document.body.scrollHeight),
           );
@@ -255,13 +236,8 @@ test.describe("X ポストの埋め込みカード (JS 無効)", () => {
   test(
     "JS が無効でもカードが読める",
     sources(...TWEET_SOURCES),
-    async ({ page, request }) => {
-      const path = await findPostWithTweetCard(page, request);
-      test.skip(!path, "ポストのカードを含む記事がない");
-
-      await step(page, `JS 無効で ${path} を開く`, () =>
-        page.goto(path as string),
-      );
+    async ({ page }) => {
+      await step(page, `JS 無効で ${CATALOG} を開く`, () => page.goto(CATALOG));
       const card = page.locator("[data-tweet-card]").first();
       await expect(card.locator("[data-tweet-fallback]")).toBeVisible();
       await expect(card.locator("blockquote p")).not.toBeEmpty();

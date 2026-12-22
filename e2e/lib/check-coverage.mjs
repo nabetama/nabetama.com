@@ -30,7 +30,7 @@ export function isImplementation(file) {
   return file.startsWith("src/") || file === "astro.config.mjs";
 }
 
-/** 手書きのシナリオテスト (自動生成テストは除く)。 */
+/** シナリオテスト (e2e/tests/ 直下の spec)。 */
 const isHandwrittenSpec = (file) => /^e2e\/tests\/[^/]+\.spec\.ts$/.test(file);
 
 const git = (args) => {

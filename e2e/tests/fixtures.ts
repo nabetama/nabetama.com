@@ -12,7 +12,24 @@ export type PageIssues = {
   failedRequests: string[];
 };
 
-export const test = base.extend<{ issues: PageIssues }>({
+export const test = base.extend<{
+  issues: PageIssues;
+  blockExternal: undefined;
+}>({
+  // テスト中はローカルのプレビュー以外へ出ない (X の埋め込み・外部の画像など)。
+  // 外部のリソースは検証の対象外で、通信が続くと networkidle も来ない。
+  // テストが page.route で個別に指定した URL は、そちらが優先される。
+  blockExternal: [
+    async ({ context, baseURL }, use) => {
+      const origin = new URL(baseURL ?? "http://127.0.0.1").origin;
+      await context.route(
+        (url) => url.origin !== origin,
+        (route) => route.abort(),
+      );
+      await use(undefined);
+    },
+    { auto: true },
+  ],
   issues: [
     async ({ page, baseURL }, use, testInfo) => {
       const issues: PageIssues = {
@@ -101,6 +118,29 @@ export async function step<T>(
   });
 }
 
+/** E2E 専用の記事 (e2e/fixtures/content/posts/)。`E2E_FIXTURES=1` のビルドにだけある。 */
+export const CATALOG = "/posts/e2e-catalog/";
+/** フィクスチャの中で最新の記事。description・画像・見出し・カードがない。 */
+export const FIXTURE_NEWER = "/posts/e2e-newer/";
+/** フィクスチャの中で最古の記事。カタログ記事と共通のタグを持たない。 */
+export const FIXTURE_OLDER = "/posts/e2e-older/";
+/** draft のフィクスチャ。どこにも出ない。 */
+export const FIXTURE_DRAFT = "/posts/e2e-draft/";
+/** カタログ記事と e2e-newer が持つタグ (記事 2 件)。 */
+export const TAG_COMMON = "/tags/e2e-common/";
+/** e2e-older だけが持つタグ (記事 1 件)。 */
+export const TAG_SINGLE = "/tags/e2e-single/";
+
+/** ページの種類ごとの代表ページ。全ページを回す代わりにここだけを開く。 */
+export const REPRESENTATIVE_PATHS = [
+  "/",
+  "/posts/",
+  "/tags/",
+  TAG_COMMON,
+  "/about/",
+  CATALOG,
+];
+
 export const MOBILE = {
   viewport: { width: 390, height: 844 },
   isMobile: true,
@@ -121,26 +161,6 @@ export async function listPostLinks(page: Page) {
         date: el.querySelector("time")?.getAttribute("datetime") ?? "",
       };
     }),
-  );
-}
-
-/** 記事一覧の先頭 (最新) の記事 URL。 */
-export async function latestPostPath(page: Page): Promise<string> {
-  await page.goto("/posts/");
-  const links = await listPostLinks(page);
-  expect(links.length, "記事一覧に記事が 1 件もない").toBeGreaterThan(0);
-  return links[0].href;
-}
-
-/**
- * X (Twitter) の埋め込みが出す外部通信を止める。
- * 埋め込みは読み込み後も通信を続けるため、networkidle を待つテストが時間切れになる。
- * 外部サイトのリソースは検証の対象外なので、networkidle を待つテストでは最初に呼ぶ。
- */
-export async function blockXEmbeds(page: Page) {
-  await page.route(
-    /^https:\/\/([^/]+\.)?(twitter\.com|twimg\.com|x\.com)\//,
-    (route) => route.abort(),
   );
 }
 

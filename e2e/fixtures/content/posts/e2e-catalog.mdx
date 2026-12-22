@@ -1,0 +1,178 @@
+---
+title: "E2E カタログ記事"
+description: "サイトが対応する記法・CSS・MDX コンポーネントをすべて載せた、E2E テスト専用の記事。"
+date: "2020-01-02"
+lastModDate: "2020-02-03"
+tags: ["e2e-catalog", "e2e-common"]
+---
+
+この記事は E2E テスト専用のカタログ記事で、`E2E_FIXTURES=1` を付けたビルドにだけ出る。サイトが対応する記法・本文の CSS・MDX コンポーネントの例をすべて載せる。新しい記法に対応したら、ここに例を足す。
+
+![E2E カタログ記事の Markdown 画像](/default_og_image.jpg)
+
+## 文字の装飾
+
+**太字**、*斜体*、~~取り消し線~~、`インラインコード`、そして **太字の中の *斜体*** を並べる。
+
+サイト内へのリンクは [記事一覧](/posts/)、外部へのリンクは [example.com](https://example.com/) を指す。
+
+### 長い URL と長い英単語
+
+スマホ幅ではみ出さないことを確かめるための、折り返せない長い URL: https://example.com/e2e/a-very-long-path-segment-that-does-not-contain-any-spaces-and-keeps-going-for-a-while/index.html
+
+長い英単語: Pneumonoultramicroscopicsilicovolcanoconiosis-Supercalifragilisticexpialidocious-Antidisestablishmentarianism
+
+### 脚注
+
+本文に脚注を付ける[^note]。
+
+[^note]: E2E カタログ記事の脚注。
+
+## リスト
+
+番号なしのリスト:
+
+- りんご
+- みかん
+  - 温州みかん
+  - 伊予柑
+- ぶどう
+
+番号つきのリスト:
+
+1. 一つ目
+2. 二つ目
+   1. 二つ目の一
+   2. 二つ目の二
+3. 三つ目
+
+タスクリスト:
+
+- [x] 終わったタスク
+- [ ] 終わっていないタスク
+
+## 引用と水平線
+
+> 引用の 1 段落目。
+>
+> 引用の 2 段落目。
+
+---
+
+水平線の後の段落。
+
+## コードブロック
+
+言語つきでハイライトされるコード:
+
+```ts
+export function greet(name: string): string {
+  return `こんにちは、${name}`;
+}
+```
+
+言語なしのコード:
+
+```
+plain text code block
+```
+
+横に長い行のコード:
+
+```sh
+echo "this line is intentionally very long so that the code block has to scroll horizontally on narrow screens and on desktop as well"
+```
+
+## 表
+
+列が多く、スマホ幅では表だけが横にスクロールする表 (セルの値は折り返せない英数字):
+
+| 列 1 | 列 2 (左寄せ) | 列 3 (中央) | 列 4 (右寄せ) | 列 5 | 列 6 | 列 7 | 列 8 |
+| --- | :-- | :-: | --: | --- | --- | --- | --- |
+| cell-1-1-value | cell-1-2-value | cell-1-3-value | cell-1-4-value | cell-1-5-value | cell-1-6-value | cell-1-7-value | cell-1-8-value |
+| cell-2-1-value | cell-2-2-value | cell-2-3-value | cell-2-4-value | cell-2-5-value | cell-2-6-value | cell-2-7-value | cell-2-8-value |
+
+## 画像と MDX コンポーネント
+
+<Image src="/apple-touch-icon.png" alt="E2E カタログ記事の Image コンポーネント" width={180} height={180} />
+
+### 生の HTML
+
+<figure>
+  <img src="/default_og_image.jpg" alt="E2E カタログ記事の生の img" width="320" height="320" />
+  <figcaption>生の figure と figcaption</figcaption>
+</figure>
+
+<div style="display: flex; justify-content: center;">
+  <img src="/apple-touch-icon.png" alt="E2E カタログ記事の中央寄せの img" width="120" height="120" />
+</div>
+
+<blockquote>
+  <p>生の HTML で書いた引用。</p>
+</blockquote>
+
+<iframe width="560" height="315" src="about:blank" title="E2E カタログ記事のインラインフレーム"></iframe>
+
+#### 見出し h4
+
+h4 の下の段落。
+
+##### 見出し h5
+
+h5 の下の段落。
+
+###### 見出し h6
+
+h6 の下の段落。
+
+## X のポストのカード
+
+URL だけの行 (自動変換):
+
+https://x.com/e2e_fixture/status/1700000000000000000
+
+手書きの TweetCard:
+
+<TweetCard
+  id="1700000000000000000"
+  url="https://x.com/e2e_fixture/status/1700000000000000000"
+  text="手書きの TweetCard の本文。"
+  authorName="E2E Fixture"
+  authorHandle="e2e_fixture"
+/>
+
+## Amazon の商品カード
+
+### 商品 URL だけの行
+
+https://www.amazon.co.jp/dp/E2E0000001
+
+### 短縮 URL だけの行
+
+https://amzn.to/e2e-fixture
+
+### 手書き (画像あり)
+
+<AmazonCard
+  url="https://www.amazon.co.jp/dp/E2E0000002"
+  title="手書きの商品カード (画像あり)"
+  image="https://m.media-amazon.com/images/I/e2e-fixture.jpg"
+  imageWidth="300"
+  imageHeight="200"
+  description="手書きの商品カードの説明文。"
+/>
+
+### 手書き (画像なし)
+
+<AmazonCard
+  url="https://www.amazon.co.jp/dp/E2E0000003"
+  title="手書きの商品カード (画像なし)"
+/>
+
+### 手書き (title が空)
+
+<AmazonCard url="https://www.amazon.co.jp/dp/E2E0000004" title="" />
+
+## おわりに
+
+カタログ記事の最後の段落。
